@@ -89,14 +89,14 @@
   height: 4px;
   margin-top: 2px;
   border-radius: 999px;
-  background: rgba(243, 241, 248, 0.07);
+  background: rgba(36, 36, 34, 0.07);
 }
 
 .vital-fill {
   position: absolute;
   inset: 0 auto 0 0;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(243, 241, 248, 0.04), var(--accent));
+  background: linear-gradient(90deg, rgba(36, 36, 34, 0.04), var(--accent));
   opacity: 0.8;
 }
 
@@ -144,7 +144,7 @@
 }
 
 .steps-pct {
-  color: var(--lime);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -183,19 +183,19 @@
   height: 40px;
   padding: 3px 0;
   border-radius: 6px;
-  background: rgba(243, 241, 248, 0.035);
+  background: rgba(36, 36, 34, 0.035);
 }
 
 .step-bar {
   width: 8px;
   border-radius: 999px;
-  background: rgba(201, 184, 255, 0.32);
+  background: rgba(72, 245, 196, 0.32);
   transition: height 0.3s ease;
 }
 
 .step-bar.is-today {
   background: var(--lime);
-  box-shadow: 0 0 10px rgba(201, 184, 255, 0.55);
+  box-shadow: 0 0 10px rgba(72, 245, 196, 0.55);
 }
 
 .step-day span {
@@ -206,7 +206,7 @@
 }
 
 .step-day span.is-today {
-  color: var(--lime);
+  color: var(--accent-ink);
 }
 
 /* Check-in */
@@ -214,7 +214,7 @@
 .checkin-card {
   padding: 16px 18px;
   background:
-    radial-gradient(90% 130% at 100% 0%, rgba(179, 173, 198, 0.1), transparent 55%),
+    radial-gradient(90% 130% at 100% 0%, rgba(36, 36, 34, 0.1), transparent 55%),
     linear-gradient(180deg, rgba(41, 37, 53, 0.92), rgba(26, 24, 34, 0.95));
 }
 
@@ -249,8 +249,8 @@
 }
 
 .checkin-form:focus-within {
-  border-color: rgba(201, 184, 255, 0.45);
-  box-shadow: 0 0 0 3px rgba(201, 184, 255, 0.08);
+  border-color: rgba(72, 245, 196, 0.45);
+  box-shadow: 0 0 0 3px rgba(72, 245, 196, 0.08);
 }
 
 .checkin-form input {
@@ -276,9 +276,9 @@
   height: 34px;
   border-radius: 11px;
   background: var(--lime);
-  color: #1c1630;
+  color: #242424;
   box-shadow:
-    0 8px 18px -8px rgba(201, 184, 255, 0.65),
+    0 8px 18px -8px rgba(72, 245, 196, 0.65),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
   transition:
     transform 0.15s ease,
@@ -308,7 +308,7 @@
   padding: 5px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(243, 241, 248, 0.04);
+  background: rgba(36, 36, 34, 0.04);
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 550;
@@ -325,12 +325,12 @@
 
 .chip:hover {
   color: var(--text);
-  border-color: rgba(201, 184, 255, 0.3);
-  background: rgba(201, 184, 255, 0.07);
+  border-color: rgba(72, 245, 196, 0.3);
+  background: rgba(72, 245, 196, 0.07);
 }
 
 .chip:hover svg {
-  color: var(--lime);
+  color: var(--accent-ink);
 }
 
 .checkin-feedback {
@@ -368,7 +368,7 @@
   height: 4px;
   margin-bottom: 7px;
   border-radius: 999px;
-  background: rgba(243, 241, 248, 0.07);
+  background: rgba(36, 36, 34, 0.07);
   overflow: hidden;
 }
 
@@ -376,7 +376,7 @@
   height: 100%;
   border-radius: 999px;
   background: linear-gradient(90deg, var(--mint), var(--lime));
-  box-shadow: 0 0 12px rgba(201, 184, 255, 0.45);
+  box-shadow: 0 0 12px rgba(72, 245, 196, 0.45);
   transition: width 0.3s ease;
 }
 
@@ -396,7 +396,7 @@
   gap: 9px;
   min-height: 34px;
   padding: 4px 0;
-  border-bottom: 1px solid rgba(236, 232, 246, 0.055);
+  border-bottom: 1px solid rgba(36, 36, 34, 0.055);
 }
 
 .task:last-child {
@@ -411,7 +411,7 @@
   height: 18px;
   border-radius: 50%;
   border: 1.6px solid var(--line-strong);
-  color: #221d2e;
+  color: #242424;
   transition:
     background 0.15s ease,
     border-color 0.15s ease,
@@ -458,11 +458,11 @@
 .task.is-done .task-title {
   color: var(--muted);
   text-decoration: line-through;
-  text-decoration-color: rgba(168, 164, 184, 0.5);
+  text-decoration-color: rgba(36, 36, 34, 0.5);
 }
 
 .task.is-done .task-detail {
-  color: rgba(118, 114, 136, 0.72);
+  color: rgba(36, 36, 34, 0.72);
 }
 
 .task-remove {
@@ -487,7 +487,7 @@
 
 .task-remove:hover {
   color: var(--peach);
-  background: rgba(179, 173, 198, 0.1);
+  background: rgba(36, 36, 34, 0.1);
 }
 
 .task-empty {
@@ -526,7 +526,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   background: var(--lime);
-  color: #1c1630;
+  color: #242424;
   font-size: 10.5px;
   font-weight: 700;
 }
@@ -558,7 +558,7 @@
   left: 0;
   right: 0;
   top: 50%;
-  border-top: 1px dashed rgba(243, 241, 248, 0.16);
+  border-top: 1px dashed rgba(36, 36, 34, 0.16);
   pointer-events: none;
 }
 
@@ -577,16 +577,16 @@
 }
 
 .effect-bar.is-pos {
-  background: linear-gradient(180deg, rgba(201, 184, 255, 0.85), rgba(169, 165, 187, 0.45));
+  background: linear-gradient(180deg, rgba(72, 245, 196, 0.85), rgba(36, 36, 34, 0.45));
 }
 
 .effect-bar.is-neg {
-  background: linear-gradient(180deg, rgba(179, 173, 198, 0.3), rgba(179, 173, 198, 0.85));
+  background: linear-gradient(180deg, rgba(36, 36, 34, 0.3), rgba(36, 36, 34, 0.85));
 }
 
 .effect-bar.is-last {
-  background: linear-gradient(180deg, #e0d8ff, var(--lime));
-  box-shadow: 0 0 14px rgba(201, 184, 255, 0.6);
+  background: linear-gradient(180deg, #48f5c4, var(--lime));
+  box-shadow: 0 0 14px rgba(72, 245, 196, 0.6);
 }
 
 .effect-days {
@@ -601,7 +601,7 @@
 }
 
 .effect-days .is-today {
-  color: var(--lime);
+  color: var(--accent-ink);
 }
 
 /* HRV */
@@ -676,8 +676,8 @@
   flex-direction: column;
   padding: 16px 18px;
   background:
-    radial-gradient(95% 100% at 18% 30%, rgba(201, 184, 255, 0.13), transparent 58%),
-    radial-gradient(80% 80% at 100% 0%, rgba(169, 165, 187, 0.08), transparent 60%),
+    radial-gradient(95% 100% at 18% 30%, rgba(72, 245, 196, 0.13), transparent 58%),
+    radial-gradient(80% 80% at 100% 0%, rgba(36, 36, 34, 0.08), transparent 60%),
     linear-gradient(180deg, rgba(41, 37, 53, 0.94), rgba(26, 24, 34, 0.96));
 }
 
@@ -720,7 +720,7 @@
   font-size: 25px;
   line-height: 1.04;
   letter-spacing: -0.005em;
-  color: var(--lime);
+  color: var(--accent-ink);
 }
 
 .readiness-copy p {
@@ -745,7 +745,7 @@
   padding: 7px 8px 8px;
   border-radius: 12px;
   border: 1px solid var(--line);
-  background: rgba(243, 241, 248, 0.035);
+  background: rgba(36, 36, 34, 0.035);
 }
 
 .pillar-value {
@@ -767,7 +767,7 @@
   height: 3px;
   margin-top: 3px;
   border-radius: 999px;
-  background: rgba(243, 241, 248, 0.08);
+  background: rgba(36, 36, 34, 0.08);
   overflow: hidden;
 }
 
@@ -833,7 +833,7 @@
   position: absolute;
   left: 0;
   right: 0;
-  border-top: 1px dashed rgba(243, 241, 248, 0.2);
+  border-top: 1px dashed rgba(36, 36, 34, 0.2);
   pointer-events: none;
 }
 
@@ -866,8 +866,8 @@
 
 .sleep-col.is-today .sleep-stack {
   box-shadow:
-    0 0 0 1px rgba(243, 241, 248, 0.28),
-    0 0 18px rgba(224, 215, 255, 0.3),
+    0 0 0 1px rgba(36, 36, 34, 0.28),
+    0 0 18px rgba(72, 245, 196, 0.3),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
 }
 
@@ -879,15 +879,15 @@
 }
 
 .sleep-seg.is-light {
-  background: linear-gradient(180deg, #7d7891, #514b68);
+  background: linear-gradient(180deg, #8a877d, #8a877d);
 }
 
 .sleep-seg.is-deep {
-  background: linear-gradient(180deg, #e9e2ff, #b7a8e8);
+  background: linear-gradient(180deg, #8df9dd, #48f5c4);
 }
 
 .sleep-seg.is-rem {
-  background: linear-gradient(180deg, #c4bed6, #9f99b2);
+  background: linear-gradient(180deg, #8a877d, #6b6860);
 }
 
 .sleep-days {
@@ -902,7 +902,7 @@
 }
 
 .sleep-days .is-today {
-  color: var(--lime);
+  color: var(--accent-ink);
 }
 
 .sleep-legend {
@@ -930,12 +930,12 @@
 }
 
 .legend-swatch.is-deep {
-  background: #d5c9ff;
+  background: #48f5c4;
 }
 .legend-swatch.is-rem {
-  background: #b3adc6;
+  background: #242424;
 }
 .legend-swatch.is-light {
-  background: #7d7891;
+  background: #8a877d;
 }
 
