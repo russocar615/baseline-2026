@@ -1,0 +1,594 @@
+/* ============================== Planner page ============================= */
+
+.planner-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1.95fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: stretch;
+}
+
+.calendar-card {
+  display: flex;
+  flex-direction: column;
+  min-height: 520px;
+  padding: 16px 18px 18px;
+}
+
+.cal-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+
+.cal-head .card-kicker {
+  gap: 6px;
+}
+
+.cal-month {
+  margin: 3px 0 0;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+.cal-month em {
+  color: var(--lime);
+  font-style: italic;
+}
+
+.cal-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.cal-nav-btn {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid var(--line);
+  background: rgba(244, 241, 230, 0.045);
+  color: var(--muted);
+  transition:
+    color 0.15s ease,
+    background 0.15s ease,
+    border-color 0.15s ease;
+}
+
+.cal-nav-btn:hover {
+  color: var(--text);
+  border-color: var(--line-strong);
+  background: rgba(244, 241, 230, 0.085);
+}
+
+.cal-today-btn {
+  height: 30px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 242, 107, 0.26);
+  background: rgba(217, 242, 107, 0.09);
+  color: var(--lime);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.cal-today-btn:hover {
+  background: rgba(217, 242, 107, 0.16);
+}
+
+.cal-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.cal-weekdays span {
+  padding: 0 4px;
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.cal-grid {
+  flex: 1 1 auto;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-auto-rows: minmax(0, 1fr);
+  gap: 6px;
+}
+
+.cal-cell {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  min-width: 0;
+  min-height: 62px;
+  padding: 7px 8px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: rgba(244, 241, 230, 0.022);
+  text-align: left;
+  overflow: hidden;
+  transition:
+    border-color 0.16s ease,
+    background 0.16s ease;
+}
+
+button.cal-cell:hover {
+  border-color: rgba(244, 241, 230, 0.2);
+  background: rgba(244, 241, 230, 0.05);
+}
+
+.cal-cell.is-out {
+  cursor: default;
+  opacity: 0.32;
+  border-color: transparent;
+  background: transparent;
+}
+
+.cal-cell.is-selected {
+  border-color: rgba(195, 182, 255, 0.5);
+  background: rgba(195, 182, 255, 0.08);
+}
+
+.cal-cell.is-today {
+  border-color: rgba(217, 242, 107, 0.6);
+  background: linear-gradient(180deg, rgba(217, 242, 107, 0.14), rgba(217, 242, 107, 0.035));
+  box-shadow:
+    0 0 0 1px rgba(217, 242, 107, 0.12),
+    0 12px 26px -20px rgba(217, 242, 107, 0.75);
+}
+
+.cal-cell.is-today.is-selected {
+  border-color: var(--lime);
+}
+
+.cal-day {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 650;
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.cal-cell.is-today .cal-day {
+  color: var(--lime);
+}
+
+.cal-today-tag {
+  padding: 2px 5px;
+  border-radius: 999px;
+  background: rgba(217, 242, 107, 0.16);
+  color: var(--lime);
+  font-size: 7.5px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.cal-check {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 15px;
+  height: 15px;
+  border-radius: 50%;
+  background: rgba(217, 242, 107, 0.16);
+  color: var(--lime);
+}
+
+.cal-entry {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  max-width: 100%;
+  margin-top: auto;
+  color: var(--text-soft);
+  font-size: 10.5px;
+  font-weight: 600;
+  line-height: 1.2;
+}
+
+.cal-entry-dot {
+  flex: 0 0 auto;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--accent, var(--lime));
+}
+
+.cal-entry-title {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.cal-entry.kind-rest {
+  color: var(--faint);
+  font-weight: 550;
+}
+
+.cal-entry.kind-rest .cal-entry-dot {
+  opacity: 0.5;
+}
+
+.cal-entry.is-done .cal-entry-title {
+  color: var(--muted);
+}
+
+.cal-miles {
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 650;
+  line-height: 1;
+  letter-spacing: 0.02em;
+}
+
+.planner-side {
+  min-width: 0;
+}
+
+.planner-distance-card {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  background: linear-gradient(135deg, rgba(217, 242, 107, 0.13) 0%, rgba(111, 227, 193, 0.05) 46%, var(--card-b) 100%);
+}
+
+.dist-big {
+  display: flex;
+  align-items: baseline;
+  gap: 7px;
+  margin-top: 4px;
+}
+
+.dist-big b {
+  font-size: 34px;
+  font-weight: 600;
+  letter-spacing: -0.04em;
+  line-height: 1;
+}
+
+.dist-big span {
+  color: var(--muted);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.dist-sub {
+  margin: 6px 0 0;
+  color: var(--faint);
+  font-size: 10.5px;
+  font-weight: 550;
+}
+
+.dist-ring-num {
+  font-size: 17px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+
+.dist-ring-num small {
+  margin-left: 1px;
+  color: var(--muted);
+  font-size: 9px;
+}
+
+.plan-session-card {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  padding: 16px 18px 15px;
+}
+
+.plan-session-card .card-head {
+  align-items: flex-start;
+  margin-bottom: 8px;
+}
+
+.plan-session-card .card-kicker {
+  gap: 5px;
+}
+
+.plan-session-title {
+  margin: 3px 0 0;
+  font-family: var(--serif);
+  font-size: 27px;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -0.005em;
+}
+
+.plan-session-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  padding: 9px 0 10px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-session-stats.is-two {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.plan-session-stat {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.plan-session-stat span {
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.plan-session-stat b {
+  font-size: 17px;
+  font-weight: 650;
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+}
+
+.plan-session-map {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 104px;
+  margin-top: 10px;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  overflow: hidden;
+  background: #0b1a15;
+}
+
+.plan-session-map svg {
+  display: block;
+  flex: 1 1 auto;
+  width: 100%;
+  height: 100%;
+  min-height: 104px;
+}
+
+.plan-session-card.has-map .plan-session-todos {
+  flex: 0 0 auto;
+}
+
+.plan-session-map-tag {
+  position: absolute;
+  left: 8px;
+  bottom: 7px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  border: 1px solid rgba(244, 241, 230, 0.1);
+  background: rgba(8, 19, 14, 0.72);
+  backdrop-filter: blur(8px);
+  color: var(--text-soft);
+  font-size: 9px;
+  font-weight: 650;
+  letter-spacing: 0.03em;
+}
+
+.plan-session-rest {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1px dashed var(--line-strong);
+  background: rgba(111, 227, 193, 0.045);
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.4;
+}
+
+.plan-session-rest-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 30px;
+  height: 30px;
+  border-radius: 10px;
+  background: rgba(111, 227, 193, 0.1);
+  color: var(--mint);
+}
+
+.plan-session-todos {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  min-height: 0;
+  margin-top: 10px;
+}
+
+.plan-session-todos-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 2px;
+  color: var(--faint);
+  font-size: 9.5px;
+  font-weight: 650;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.plan-session-todo-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  min-height: 0;
+  overflow-y: auto;
+}
+
+.plan-session-todo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 0;
+  border-bottom: 1px solid var(--line);
+}
+
+.plan-sess-check {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1.5px solid var(--tone, var(--lime));
+  color: #10200f;
+  transition:
+    background 0.15s ease,
+    box-shadow 0.15s ease;
+}
+
+.plan-sess-check[aria-pressed='true'] {
+  background: var(--tone, var(--lime));
+  box-shadow: 0 0 10px -2px var(--tone, var(--lime));
+}
+
+.plan-session-todo-title {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--text-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+}
+
+.plan-session-todo.is-done .plan-session-todo-title {
+  color: var(--faint);
+  text-decoration: line-through;
+}
+
+.plan-session-todo-remove {
+  flex: 0 0 auto;
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  color: var(--faint);
+  opacity: 0.55;
+  transition:
+    opacity 0.15s ease,
+    color 0.15s ease;
+}
+
+.plan-session-todo-remove:hover {
+  opacity: 1;
+  color: var(--peach);
+}
+
+.plan-session-todo-empty {
+  padding: 8px 0;
+  color: var(--faint);
+  font-size: 11px;
+}
+
+.plan-session-todo-add {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 6px;
+  color: var(--faint);
+}
+
+.plan-session-todo-add input {
+  flex: 1 1 auto;
+  min-width: 0;
+  padding: 2px 0;
+  border: 0;
+  background: transparent;
+  color: var(--text);
+  font-size: 11.5px;
+  outline: none;
+}
+
+.plan-session-todo-add input::placeholder {
+  color: var(--faint);
+}
+
+.plan-session-todo-add button {
+  flex: 0 0 auto;
+  color: var(--lime);
+  font-size: 10.5px;
+  font-weight: 700;
+}
+
+.plan-session-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-top: auto;
+  padding-top: 9px;
+  border-top: 1px solid var(--line);
+}
+
+.plan-session-planned {
+  min-width: 0;
+  color: var(--faint);
+  font-size: 10px;
+  font-weight: 550;
+  line-height: 1.3;
+}
+
+.plan-session-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex: 0 0 auto;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid rgba(217, 242, 107, 0.28);
+  background: rgba(217, 242, 107, 0.09);
+  color: var(--lime);
+  font-size: 10.5px;
+  font-weight: 700;
+  white-space: nowrap;
+  transition:
+    background 0.15s ease,
+    border-color 0.15s ease,
+    color 0.15s ease;
+}
+
+.plan-session-done-btn:hover {
+  background: rgba(217, 242, 107, 0.16);
+}
+
+.plan-session-done-btn.is-done {
+  border-color: rgba(111, 227, 193, 0.3);
+  background: rgba(111, 227, 193, 0.1);
+  color: var(--mint);
+}
