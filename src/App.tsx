@@ -663,18 +663,18 @@ export default function App() {
                         type="url"
                         value={garminCfg.url}
                         onChange={(event) => setGarminCfg({ ...garminCfg, url: event.target.value })}
-                        placeholder="https://your-garmin-bridge.example/data"
+                        placeholder="https://baseline-garmin-bridge.your-name.workers.dev"
                         autoComplete="off"
                         spellCheck={false}
                       />
                     </label>
                     <label className="profile-field garmin-token">
-                      API key or token
+                      Bridge password
                       <input
                         type="password"
                         value={garminCfg.token}
                         onChange={(event) => setGarminCfg({ ...garminCfg, token: event.target.value })}
-                        placeholder="Your Garmin API key"
+                        placeholder="The BRIDGE_TOKEN you set in the worker"
                         autoComplete="off"
                         spellCheck={false}
                       />
@@ -700,14 +700,15 @@ export default function App() {
                       </p>
                     )}
                     <p className="profile-note garmin-note">
-                      Garmin has no public key for browser apps. Paste a Garmin Health API bridge or your own proxy URL that returns JSON (for example hrv, restingHeartRate, steps, sleepMinutes, readiness). The URL and key stay in this browser only.
+                      Use the Cloudflare Worker in <code>garmin-worker/</code>. Paste its URL and the bridge password you set for it. The worker holds your Garmin key. Do not paste your Garmin key here: this page runs in your browser. The URL and password stay in this browser only.
                     </p>
                   </form>
                   <p className="profile-note">
                     Saved only in this browser. Your name, tasks, look and units stay on this device.
                   </p>
                   <button type="button" className="reset-btn" onClick={resetDemo}>
-                    <RotateCcw size={13} /> Reset demo data
+                    <RotateCcw size={13} />
+                    Reset demo data
                   </button>
                 </div>
               </>
