@@ -12,6 +12,7 @@ import {
   Wheat,
   X,
 } from 'lucide-react';
+import FillGauge from '../components/FillGauge';
 import { Segmented } from '../components/ui';
 import { useLocalStorage } from '../hooks';
 import {
@@ -122,6 +123,7 @@ export default function FoodPage({
       key: 'kcal',
       label: 'Calories',
       icon: Flame,
+      gauge: 'bowl' as const,
       value: totals.kcal,
       goal: CALORIE_GOAL,
       unit: 'kcal',
@@ -131,6 +133,7 @@ export default function FoodPage({
       key: 'protein',
       label: 'Protein',
       icon: Drumstick,
+      gauge: 'shaker' as const,
       value: totals.protein,
       goal: PROTEIN_GOAL,
       unit: 'g',
@@ -140,6 +143,7 @@ export default function FoodPage({
       key: 'water',
       label: 'Water',
       icon: Droplet,
+      gauge: 'glass' as const,
       value: totals.water,
       goal: WATER_GOAL,
       unit: 'oz',
@@ -149,6 +153,7 @@ export default function FoodPage({
       key: 'sugar',
       label: 'Sugars',
       icon: Candy,
+      gauge: 'jar' as const,
       value: totals.sugar,
       goal: SUGAR_GOAL,
       unit: 'g',
@@ -158,6 +163,7 @@ export default function FoodPage({
       key: 'carbs',
       label: 'Carbs',
       icon: Wheat,
+      gauge: 'loaf' as const,
       value: totals.carbs,
       goal: CARBS_GOAL,
       unit: 'g',
@@ -289,19 +295,26 @@ export default function FoodPage({
                       {pct}%
                     </span>
                   </div>
-                  <div className="food-stat-value">
-                    {fmt(card.value)}
-                    <small>{card.unit}</small>
-                  </div>
-                  <div className="food-stat-bar" aria-hidden="true">
-                    <div
-                      className={`food-stat-fill${over ? ' is-over' : ''}`}
-                      style={{ width: `${Math.min(100, pct)}%` }}
-                    />
-                  </div>
-                  <div className="food-stat-foot">
-                    {over ? `${fmt(card.value - card.goal)} ${card.unit} over` : `${fmt(left)} ${card.unit} left`}
-                    <span>of {fmt(card.goal)} goal</span>
+                  <div className="food-stat-main">
+                    <div className="food-stat-body">
+                      <div className="food-stat-value">
+                        {fmt(card.value)}
+                        <small>{card.unit}</small>
+                      </div>
+                      <div className="food-stat-bar" aria-hidden="true">
+                        <div
+                          className={`food-stat-fill${over ? ' is-over' : ''}`}
+                          style={{ width: `${Math.min(100, pct)}%` }}
+                        />
+                      </div>
+                      <div className="food-stat-foot">
+                        {over ? `${fmt(card.value - card.goal)} ${card.unit} over` : `${fmt(left)} ${card.unit} left`}
+                        <span>of {fmt(card.goal)} goal</span>
+                      </div>
+                    </div>
+                    <span className="food-stat-vessel" aria-hidden="true">
+                      <FillGauge kind={card.gauge} pct={card.value / Math.max(1, card.goal)} over={over} />
+                    </span>
                   </div>
                 </section>
               );
