@@ -2,8 +2,8 @@
 
 .badge-peach {
   color: var(--peach);
-  background: rgba(179, 173, 198, 0.1);
-  border: 1px solid rgba(179, 173, 198, 0.24);
+  background: rgba(36, 36, 34, 0.1);
+  border: 1px solid rgba(36, 36, 34, 0.24);
 }
 
 .log-grid {
@@ -20,7 +20,7 @@
   flex-direction: column;
   gap: 8px;
   padding: 13px 16px 11px;
-  background: linear-gradient(120deg, rgba(201, 184, 255, 0.075) 0%, var(--card-a) 34%, var(--card-b) 100%);
+  background: linear-gradient(120deg, rgba(72, 245, 196, 0.075) 0%, var(--card-a) 34%, var(--card-b) 100%);
 }
 
 .log-anything-form {
@@ -36,9 +36,9 @@
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  border: 1px solid rgba(201, 184, 255, 0.24);
-  background: rgba(201, 184, 255, 0.1);
-  color: var(--lime);
+  border: 1px solid rgba(72, 245, 196, 0.24);
+  background: rgba(72, 245, 196, 0.1);
+  color: var(--accent-ink);
 }
 
 .log-anything-copy {
@@ -81,10 +81,10 @@
   padding: 8px 14px;
   border-radius: 999px;
   background: var(--lime);
-  color: #1c1630;
+  color: #242424;
   font-size: 11.5px;
   font-weight: 750;
-  box-shadow: 0 10px 22px -12px rgba(201, 184, 255, 0.65);
+  box-shadow: 0 10px 22px -12px rgba(72, 245, 196, 0.65);
   transition:
     transform 0.15s ease,
     background 0.15s ease;
@@ -122,7 +122,7 @@
   padding: 4px 10px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(243, 241, 248, 0.04);
+  background: rgba(36, 36, 34, 0.04);
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 600;
@@ -135,7 +135,7 @@
 .log-chip:hover {
   color: var(--text);
   border-color: var(--line-strong);
-  background: rgba(243, 241, 248, 0.075);
+  background: rgba(36, 36, 34, 0.075);
 }
 
 .log-feedback {
@@ -227,7 +227,7 @@
   height: 6px;
   margin-top: 9px;
   border-radius: 999px;
-  background: rgba(243, 241, 248, 0.07);
+  background: rgba(36, 36, 34, 0.07);
   overflow: hidden;
 }
 
@@ -238,11 +238,11 @@
 }
 
 .log-meter-fill.is-mint {
-  background: linear-gradient(90deg, rgba(169, 165, 187, 0.6), var(--mint));
+  background: linear-gradient(90deg, rgba(36, 36, 34, 0.6), var(--mint));
 }
 
 .log-meter-fill.is-gold {
-  background: linear-gradient(90deg, rgba(214, 207, 235, 0.6), var(--gold));
+  background: linear-gradient(90deg, rgba(36, 36, 34, 0.6), var(--gold));
 }
 
 .log-meter-fill.is-peach {
@@ -267,7 +267,7 @@
   padding: 0 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(243, 241, 248, 0.045);
+  background: rgba(36, 36, 34, 0.045);
   color: var(--muted);
   font-size: 10.5px;
   font-weight: 700;
@@ -281,7 +281,7 @@
 .log-step:hover:not(:disabled) {
   color: var(--text);
   border-color: var(--line-strong);
-  background: rgba(243, 241, 248, 0.085);
+  background: rgba(36, 36, 34, 0.085);
 }
 
 .log-step:disabled {
@@ -290,13 +290,13 @@
 }
 
 .log-step.is-primary {
-  border-color: rgba(201, 184, 255, 0.3);
-  background: rgba(201, 184, 255, 0.1);
-  color: var(--lime);
+  border-color: rgba(72, 245, 196, 0.3);
+  background: rgba(72, 245, 196, 0.1);
+  color: var(--accent-ink);
 }
 
 .log-step.is-primary:hover:not(:disabled) {
-  background: rgba(201, 184, 255, 0.17);
+  background: rgba(72, 245, 196, 0.17);
 }
 
 .log-reset {
@@ -391,7 +391,7 @@
   background: var(--lilac);
   border: 2px solid #16151b;
   transform: translate(-50%, -50%);
-  box-shadow: 0 0 0 3px rgba(224, 215, 255, 0.18);
+  box-shadow: 0 0 0 3px rgba(72, 245, 196, 0.18);
   pointer-events: none;
 }
 
@@ -409,12 +409,12 @@
 }
 
 .caf-tag.is-now {
-  background: rgba(243, 241, 248, 0.1);
+  background: rgba(36, 36, 34, 0.1);
   color: var(--text-soft);
 }
 
 .caf-tag.is-bed {
-  background: rgba(224, 215, 255, 0.15);
+  background: rgba(72, 245, 196, 0.15);
   color: var(--lilac);
 }
 
@@ -499,7 +499,7 @@
   border-radius: 16px;
   overflow: hidden;
   border: 1px solid var(--line);
-  background: linear-gradient(180deg, rgba(214, 207, 235, 0.2), rgba(179, 173, 198, 0.08) 55%, rgba(26, 24, 34, 0.3));
+  background: linear-gradient(180deg, rgba(36, 36, 34, 0.2), rgba(36, 36, 34, 0.08) 55%, rgba(26, 24, 34, 0.3));
 }
 
 .temp-sun {
@@ -509,8 +509,8 @@
   width: 30px;
   height: 30px;
   border-radius: 50%;
-  background: radial-gradient(circle at 35% 35%, #efeaff, #d6cfeb 60%, rgba(214, 207, 235, 0) 72%);
-  box-shadow: 0 0 26px 6px rgba(214, 207, 235, 0.35);
+  background: radial-gradient(circle at 35% 35%, #f5f1e8, #242424 60%, rgba(36, 36, 34, 0) 72%);
+  box-shadow: 0 0 26px 6px rgba(36, 36, 34, 0.35);
 }
 
 .temp-horizon {
@@ -598,7 +598,7 @@
   flex: 1 1 auto;
   height: 5px;
   border-radius: 999px;
-  background: rgba(243, 241, 248, 0.08);
+  background: rgba(36, 36, 34, 0.08);
   transition: background 0.25s ease;
 }
 
