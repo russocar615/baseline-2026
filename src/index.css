@@ -1,0 +1,10 @@
+/* Baseline 2026 styles. Each page keeps its own file; load order matters. */
+@import './styles/base.css';
+@import './styles/today.css';
+@import './styles/training.css';
+@import './styles/routes.css';
+@import './styles/shell.css';
+@import './styles/planner.css';
+@import './styles/log.css';
+@import './styles/responsive-pages.css';
+@import './styles/food.css';
