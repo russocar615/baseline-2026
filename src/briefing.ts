@@ -58,7 +58,6 @@ export type BriefingInput = {
   gpxRun: Run | null;
   overrides: Record<string, boolean>;
   tasks: Task[];
-  checkins: string[];
   groceries: GroceryItem[];
   pantry: PantryItem[];
   garmin?: GarminData | null;
@@ -78,7 +77,7 @@ function recoveryLabel(value: number): string {
 
 /** Build one plain-text sheet with all results. Any AI can read it and write a morning briefing. */
 export function buildBriefing(input: BriefingInput): string {
-  const { name, unit, now, food, log, gpxRun, overrides, tasks, checkins, groceries, pantry, garmin } = input;
+  const { name, unit, now, food, log, gpxRun, overrides, tasks, groceries, pantry, garmin } = input;
   const lines: string[] = [];
   const dateLabel = now.toLocaleDateString('en-GB', {
     weekday: 'long',
@@ -322,13 +321,6 @@ export function buildBriefing(input: BriefingInput): string {
     tasks.forEach((task) => {
       lines.push(`- [${task.done ? 'x' : ' '}] ${task.title} — ${task.detail}`);
     });
-  }
-  lines.push('');
-  lines.push('## Check-ins');
-  if (checkins.length === 0) {
-    lines.push('- No check-ins logged');
-  } else {
-    checkins.slice(0, 5).forEach((entry) => lines.push(`- ${entry}`));
   }
   lines.push('');
 
