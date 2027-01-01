@@ -1,0 +1,12 @@
+name = "baseline-garmin-bridge"
+main = "worker.js"
+compatibility_date = "2026-11-01"
+workers_dev = true
+
+# Secrets are set with `wrangler secret put`, not in this file:
+#   GARMIN_API_KEY  your Garmin Connect Personal API key
+#   BRIDGE_TOKEN    a password you make up for the dashboard
+#
+# Optional: limit which site can call the worker.
+# [vars]
+# ALLOWED_ORIGIN = "https://russocar615.github.io"
