@@ -53,7 +53,7 @@
   height: 30px;
   border-radius: 50%;
   border: 1px solid var(--line);
-  background: rgba(244, 241, 230, 0.045);
+  background: rgba(243, 241, 248, 0.045);
   color: var(--muted);
   transition:
     color 0.15s ease,
@@ -64,22 +64,22 @@
 .cal-nav-btn:hover {
   color: var(--text);
   border-color: var(--line-strong);
-  background: rgba(244, 241, 230, 0.085);
+  background: rgba(243, 241, 248, 0.085);
 }
 
 .cal-today-btn {
   height: 30px;
   padding: 0 11px;
   border-radius: 999px;
-  border: 1px solid rgba(217, 242, 107, 0.26);
-  background: rgba(217, 242, 107, 0.09);
+  border: 1px solid rgba(201, 184, 255, 0.26);
+  background: rgba(201, 184, 255, 0.09);
   color: var(--lime);
   font-size: 10.5px;
   font-weight: 700;
 }
 
 .cal-today-btn:hover {
-  background: rgba(217, 242, 107, 0.16);
+  background: rgba(201, 184, 255, 0.16);
 }
 
 .cal-weekdays {
@@ -117,7 +117,7 @@
   padding: 7px 8px;
   border-radius: 13px;
   border: 1px solid var(--line);
-  background: rgba(244, 241, 230, 0.022);
+  background: rgba(243, 241, 248, 0.022);
   text-align: left;
   overflow: hidden;
   transition:
@@ -126,8 +126,8 @@
 }
 
 button.cal-cell:hover {
-  border-color: rgba(244, 241, 230, 0.2);
-  background: rgba(244, 241, 230, 0.05);
+  border-color: rgba(243, 241, 248, 0.2);
+  background: rgba(243, 241, 248, 0.05);
 }
 
 .cal-cell.is-out {
@@ -138,16 +138,16 @@ button.cal-cell:hover {
 }
 
 .cal-cell.is-selected {
-  border-color: rgba(195, 182, 255, 0.5);
-  background: rgba(195, 182, 255, 0.08);
+  border-color: rgba(224, 215, 255, 0.5);
+  background: rgba(224, 215, 255, 0.08);
 }
 
 .cal-cell.is-today {
-  border-color: rgba(217, 242, 107, 0.6);
-  background: linear-gradient(180deg, rgba(217, 242, 107, 0.14), rgba(217, 242, 107, 0.035));
+  border-color: rgba(201, 184, 255, 0.6);
+  background: linear-gradient(180deg, rgba(201, 184, 255, 0.14), rgba(201, 184, 255, 0.035));
   box-shadow:
-    0 0 0 1px rgba(217, 242, 107, 0.12),
-    0 12px 26px -20px rgba(217, 242, 107, 0.75);
+    0 0 0 1px rgba(201, 184, 255, 0.12),
+    0 12px 26px -20px rgba(201, 184, 255, 0.75);
 }
 
 .cal-cell.is-today.is-selected {
@@ -172,7 +172,7 @@ button.cal-cell:hover {
 .cal-today-tag {
   padding: 2px 5px;
   border-radius: 999px;
-  background: rgba(217, 242, 107, 0.16);
+  background: rgba(201, 184, 255, 0.16);
   color: var(--lime);
   font-size: 7.5px;
   font-weight: 700;
@@ -189,7 +189,7 @@ button.cal-cell:hover {
   width: 15px;
   height: 15px;
   border-radius: 50%;
-  background: rgba(217, 242, 107, 0.16);
+  background: rgba(201, 184, 255, 0.16);
   color: var(--lime);
 }
 
@@ -251,7 +251,7 @@ button.cal-cell:hover {
   justify-content: space-between;
   gap: 12px;
   padding: 16px 18px;
-  background: linear-gradient(135deg, rgba(217, 242, 107, 0.13) 0%, rgba(111, 227, 193, 0.05) 46%, var(--card-b) 100%);
+  background: linear-gradient(135deg, rgba(201, 184, 255, 0.13) 0%, rgba(169, 165, 187, 0.05) 46%, var(--card-b) 100%);
 }
 
 .dist-big {
@@ -366,7 +366,7 @@ button.cal-cell:hover {
   border-radius: 14px;
   border: 1px solid var(--line);
   overflow: hidden;
-  background: #0b1a15;
+  background: #17161c;
 }
 
 .plan-session-map svg {
@@ -387,8 +387,8 @@ button.cal-cell:hover {
   bottom: 7px;
   padding: 3px 8px;
   border-radius: 999px;
-  border: 1px solid rgba(244, 241, 230, 0.1);
-  background: rgba(8, 19, 14, 0.72);
+  border: 1px solid rgba(243, 241, 248, 0.1);
+  background: rgba(18, 16, 24, 0.72);
   backdrop-filter: blur(8px);
   color: var(--text-soft);
   font-size: 9px;
@@ -403,7 +403,7 @@ button.cal-cell:hover {
   padding: 11px 12px;
   border-radius: 14px;
   border: 1px dashed var(--line-strong);
-  background: rgba(111, 227, 193, 0.045);
+  background: rgba(169, 165, 187, 0.045);
   color: var(--muted);
   font-size: 11px;
   line-height: 1.4;
@@ -416,7 +416,7 @@ button.cal-cell:hover {
   width: 30px;
   height: 30px;
   border-radius: 10px;
-  background: rgba(111, 227, 193, 0.1);
+  background: rgba(169, 165, 187, 0.1);
   color: var(--mint);
 }
 
@@ -464,7 +464,7 @@ button.cal-cell:hover {
   height: 18px;
   border-radius: 50%;
   border: 1.5px solid var(--tone, var(--lime));
-  color: #10200f;
+  color: #1a1722;
   transition:
     background 0.15s ease,
     box-shadow 0.15s ease;
@@ -571,8 +571,8 @@ button.cal-cell:hover {
   flex: 0 0 auto;
   padding: 6px 11px;
   border-radius: 999px;
-  border: 1px solid rgba(217, 242, 107, 0.28);
-  background: rgba(217, 242, 107, 0.09);
+  border: 1px solid rgba(201, 184, 255, 0.28);
+  background: rgba(201, 184, 255, 0.09);
   color: var(--lime);
   font-size: 10.5px;
   font-weight: 700;
@@ -584,11 +584,12 @@ button.cal-cell:hover {
 }
 
 .plan-session-done-btn:hover {
-  background: rgba(217, 242, 107, 0.16);
+  background: rgba(201, 184, 255, 0.16);
 }
 
 .plan-session-done-btn.is-done {
-  border-color: rgba(111, 227, 193, 0.3);
-  background: rgba(111, 227, 193, 0.1);
+  border-color: rgba(169, 165, 187, 0.3);
+  background: rgba(169, 165, 187, 0.1);
   color: var(--mint);
 }
+
