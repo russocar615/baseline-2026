@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { Activity, CalendarDays, Check, ClipboardCopy, Download, FileText, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium, X } from 'lucide-react';
 import Food from './pages/Food';
 import Planner from './pages/Planner';
@@ -11,9 +11,12 @@ import {
   DEFAULT_FOOD_DAY,
   DEFAULT_GROCERIES,
   DEFAULT_LOG,
+  DEFAULT_PANTRY,
   DEFAULT_TASKS,
   PROTEIN_GOAL,
   RUNS,
+  SLEEP_TODAY,
+  STEPS,
   dayTotals,
   formatDistance,
   formatPaceValue,
@@ -25,11 +28,21 @@ import {
   type FoodDay,
   type GroceryItem,
   type PageId,
+  type PantryItem,
   type Run,
   type Task,
   type Unit,
 } from './data';
 import { buildBriefing } from './briefing';
+import {
+  EMPTY_GARMIN_SETTINGS,
+  garminSyncedLabel,
+  syncGarmin,
+  type GarminData,
+  type GarminSettings,
+} from './garmin';
+import { computeReadiness, defaultReadiness, fitnessChangePct, foodHighlights, topMuscle, MUSCLE_NAME } from './highlights';
+import { MUSCLE_LOAD } from './data';
 import { useLocalStorage } from './hooks';
 
 const NAV_ITEMS = [
@@ -87,6 +100,10 @@ export default function App() {
   const [resetKey, setResetKey] = useState(0);
   const [food, setFood] = useLocalStorage<FoodDay>('baseline.food.v1', DEFAULT_FOOD_DAY);
   const [calOverrides, setCalOverrides] = useLocalStorage<Record<string, boolean>>('baseline.calendar.v1', {});
+  const [garminCfg, setGarminCfg] = useLocalStorage<GarminSettings>('baseline.garmin.cfg.v1', EMPTY_GARMIN_SETTINGS);
+  const [garmin, setGarmin] = useLocalStorage<GarminData | null>('baseline.garmin.v1', null);
+  const [garminMsg, setGarminMsg] = useState('');
+  const [garminBusy, setGarminBusy] = useState(false);
   const [plannerMonth, setPlannerMonth] = useState(() => {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
@@ -216,16 +233,38 @@ export default function App() {
   const kcalText = foodTotals.kcal.toLocaleString('en-US');
   const kcalLeftText = kcalLeft.toLocaleString('en-US');
   const sessionLabel = (count: number) => `${count} session${count === 1 ? '' : 's'}`;
+  const foodHl = foodHighlights(foodTotals);
+  const computedReadiness = garmin
+    ? computeReadiness({
+        hrv: garmin.hrv ?? 77,
+        sleepMinutes: garmin.sleepMinutes ?? SLEEP_TODAY.deep + SLEEP_TODAY.rem + SLEEP_TODAY.light,
+        deepMinutes: garmin.deepMinutes ?? SLEEP_TODAY.deep,
+        steps: garmin.steps ?? STEPS.today,
+        stepsGoal: garmin.stepsGoal ?? STEPS.goal,
+      })
+    : defaultReadiness();
+  const readiness = garmin?.readiness !== undefined ? { ...computedReadiness, score: Math.round(garmin.readiness) } : computedReadiness;
+  const readinessLabel =
+    readiness.score >= 85
+      ? 'primed to push'
+      : readiness.score >= 70
+        ? 'ready to train'
+        : readiness.score >= 50
+          ? 'keep it steady'
+          : 'rest and reset';
+  const fitnessDelta = fitnessChangePct();
+  const topMuscleKey = topMuscle(MUSCLE_LOAD['7d']);
 
   const heroTitle =
     page === 'today' ? (
       <>
         {greeting}
-        {cleanName ? `, ${cleanName}` : ''}. <em>You’re ready to push.</em>
+        {cleanName ? `, ${cleanName}` : ''}. <em>Readiness {readiness.score}: {readinessLabel}.</em>
       </>
     ) : page === 'training' ? (
       <>
-        Fitness is up 6%. <em>Quads worked hardest.</em>
+        Fitness is {fitnessDelta >= 0 ? 'up' : 'down'} {Math.abs(fitnessDelta)}%.{' '}
+        <em>{MUSCLE_NAME[topMuscleKey]} worked hardest.</em>
       </>
     ) : page === 'routes' ? (
       <>
@@ -255,21 +294,9 @@ export default function App() {
           A quiet month. <em>Nothing planned for {plannerMonthName}.</em>
         </>
       )
-    ) : kcalLeft > 0 && proteinLeft > 0 ? (
-      <>
-        {kcalText} kcal in. <em>{kcalLeftText} kcal and {proteinLeft} g protein to go.</em>
-      </>
-    ) : kcalLeft > 0 ? (
-      <>
-        {Math.round(foodTotals.protein)} g protein in. <em>{kcalLeftText} kcal left today.</em>
-      </>
-    ) : proteinLeft > 0 ? (
-      <>
-        {kcalText} kcal in. <em>{proteinLeft} g protein to go.</em>
-      </>
     ) : (
       <>
-        {kcalText} kcal in. <em>Every food goal is met.</em>
+        {foodHl.main} <em>{foodHl.accent}</em>
       </>
     );
 
@@ -325,10 +352,36 @@ export default function App() {
         tasks: readStored<Task[]>('baseline.plan.v1', DEFAULT_TASKS),
         checkins: readStored<string[]>('baseline.checkins.v1', []),
         groceries: readStored<GroceryItem[]>('baseline.groceries.v1', DEFAULT_GROCERIES),
+        pantry: readStored<PantryItem[]>('baseline.pantry.v1', DEFAULT_PANTRY),
+        garmin,
       }),
     );
     setCopied(false);
     setBriefingOpen(true);
+  };
+
+  const saveGarmin = async (event: FormEvent) => {
+    event.preventDefault();
+    setGarminBusy(true);
+    setGarminMsg(garminCfg.url.trim() ? 'Pulling data from your Garmin endpoint…' : 'Add a Garmin endpoint URL first.');
+    if (!garminCfg.url.trim()) {
+      setGarminBusy(false);
+      return;
+    }
+    try {
+      const data = await syncGarmin(garminCfg);
+      setGarmin(data);
+      setGarminMsg(`Garmin synced. ${garminSyncedLabel(data)}.`);
+    } catch (error) {
+      setGarminMsg(error instanceof Error ? error.message : 'Garmin sync failed. Check the URL and key.');
+    } finally {
+      setGarminBusy(false);
+    }
+  };
+
+  const clearGarmin = () => {
+    setGarmin(null);
+    setGarminMsg('Garmin data cleared. The dashboard uses sample values again.');
   };
 
   const copyBriefing = async () => {
@@ -375,6 +428,9 @@ export default function App() {
       'baseline.groceries.v1',
       'baseline.calendar.v1',
       'baseline.gpx.v1',
+      'baseline.pantry.v1',
+      'baseline.garmin.v1',
+      'baseline.garmin.cfg.v1',
     ].forEach((key) => {
       try {
         window.localStorage.removeItem(key);
@@ -387,6 +443,9 @@ export default function App() {
     setUnit('mi');
     setFood(DEFAULT_FOOD_DAY);
     setGpxRun(null);
+    setGarmin(null);
+    setGarminCfg(EMPTY_GARMIN_SETTINGS);
+    setGarminMsg('');
     setCalOverrides({});
     const d = new Date();
     setPlannerMonth({ year: d.getFullYear(), month: d.getMonth() });
@@ -415,9 +474,9 @@ export default function App() {
         </button>
 
         <div className="top-actions">
-          <span className="status-pill">
+          <span className={`status-pill${garmin ? ' is-synced' : ''}`}>
             <i className="status-dot" />
-            {year} · Sample data
+            {year} · {garmin ? 'Garmin synced' : 'Sample data'}
           </span>
           <div className="briefing-wrap">
             <button
@@ -526,12 +585,59 @@ export default function App() {
                       autoFocus
                     />
                   </label>
+                  <form className="garmin-form" onSubmit={saveGarmin}>
+                    <p className="profile-title garmin-title">Garmin API</p>
+                    <label className="profile-field">
+                      Garmin API URL
+                      <input
+                        type="url"
+                        value={garminCfg.url}
+                        onChange={(event) => setGarminCfg({ ...garminCfg, url: event.target.value })}
+                        placeholder="https://your-garmin-bridge.example/data"
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                    </label>
+                    <label className="profile-field garmin-token">
+                      API key or token
+                      <input
+                        type="password"
+                        value={garminCfg.token}
+                        onChange={(event) => setGarminCfg({ ...garminCfg, token: event.target.value })}
+                        placeholder="Your Garmin API key"
+                        autoComplete="off"
+                        spellCheck={false}
+                      />
+                    </label>
+                    <div className="garmin-actions">
+                      <button type="submit" className="garmin-sync-btn" disabled={garminBusy}>
+                        {garminBusy ? 'Syncing…' : garmin ? 'Sync again' : 'Save and sync'}
+                      </button>
+                      {garmin && (
+                        <button type="button" className="garmin-clear-btn" onClick={clearGarmin}>
+                          Clear
+                        </button>
+                      )}
+                    </div>
+                    {garminMsg && (
+                      <p className="garmin-msg" role="status">
+                        {garminMsg}
+                      </p>
+                    )}
+                    {garmin && (
+                      <p className="garmin-note">
+                        Using Garmin values for HRV, resting heart rate, steps, sleep and readiness where the reply includes them.
+                      </p>
+                    )}
+                    <p className="profile-note garmin-note">
+                      Garmin has no public key for browser apps. Paste a Garmin Health API bridge or your own proxy URL that returns JSON (for example hrv, restingHeartRate, steps, sleepMinutes, readiness). The URL and key stay in this browser only.
+                    </p>
+                  </form>
                   <p className="profile-note">
                     Saved only in this browser. Your name, tasks, check-ins and units stay on this device.
                   </p>
                   <button type="button" className="reset-btn" onClick={resetDemo}>
-                    <RotateCcw size={13} />
-                    Reset demo data
+                    <RotateCcw size={13} /> Reset demo data
                   </button>
                 </div>
               </>
@@ -552,7 +658,7 @@ export default function App() {
       </div>
 
       <main className="stage" ref={stageRef}>
-        {page === 'today' && <Today key={`today-${resetKey}`} />}
+        {page === 'today' && <Today key={`today-${resetKey}`} garmin={garmin} />}
         {page === 'training' && <Training unit={unit} />}
         {page === 'routes' && (
           <Routes
