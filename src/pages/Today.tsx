@@ -1,16 +1,25 @@
-import { useId, useRef, useState, type FormEvent, type PointerEvent } from 'react';
-import { ArrowUp, Check, Footprints, MoonStar, Plus, Sparkles, X } from 'lucide-react';
+import { useId, useState, type FormEvent, type PointerEvent } from 'react';
+import { Check, Flame, Footprints, MoonStar, Plus, X } from 'lucide-react';
 import {
-  CHECK_IN_CHIPS,
+  CALORIE_GOAL,
+  CARBS_GOAL,
+  DEFAULT_FOOD_DAY,
+  DEFAULT_LOG,
   DEFAULT_TASKS,
   EFFECT_BARS,
   HRV_BAND,
   HRV_RANGES,
+  PROTEIN_GOAL,
   SLEEP_TODAY,
   SLEEP_WEEK,
   STEPS,
+  SUGAR_GOAL,
   VITALS,
+  WATER_GOAL,
+  dayTotals,
   formatHoursMinutes,
+  type DailyLog,
+  type FoodDay,
   type HrvRange,
   type Task,
   type Vital,
@@ -18,10 +27,9 @@ import {
 import type { GarminData } from '../garmin';
 import { computeReadiness, defaultReadiness, type ReadinessInfo } from '../highlights';
 import { smoothPath, type Point } from '../chartUtils';
+import FillGauge from '../components/FillGauge';
 import { Ring, Segmented } from '../components/ui';
 import { useLocalStorage } from '../hooks';
-
-const TODAY_SHORT = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' });
 
 /* --------------------------------- Vitals -------------------------------- */
 
@@ -142,101 +150,64 @@ function StepsCard({ garmin }: { garmin: GarminData | null }) {
   );
 }
 
-/* -------------------------------- Check-in ------------------------------- */
+/* ------------------------------ Today's fuel ----------------------------- */
 
-function replyFor(text: string): string {
-  const t = text.toLowerCase();
-  if (/(sore|ache|pain|legs|tight)/.test(t)) {
-    return 'Noted. I eased tomorrow’s intervals and added a 15-minute mobility block.';
-  }
-  if (/(sleep|slept|tired|exhaust|woke|nap)/.test(t)) {
-    return 'Noted. Lights-out stays at 10:45 and tomorrow morning stays easy.';
-  }
-  if (/(water|hydrat|drank|thirsty)/.test(t)) {
-    return 'Logged. Hydration is on track — keep a bottle close today.';
-  }
-  if (/(stress|anxious|overwhelm|busy|pressure)/.test(t)) {
-    return 'Heard. I kept the plan light and added a 10-minute reset tonight.';
-  }
-  if (/(shoe|shoes|gear)/.test(t)) {
-    return 'Added to your list. I’ll nudge you before the weekend long run.';
-  }
-  return 'Logged. I folded that into today’s plan and will watch your recovery.';
-}
-
-function CheckInCard() {
-  const [text, setText] = useState('');
-  const [feedback, setFeedback] = useState('');
-  const [entries, setEntries] = useLocalStorage<string[]>('baseline.checkins.v1', []);
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = text.trim();
-    if (!trimmed) {
-      setFeedback('Add a quick note first — even three words help.');
-      inputRef.current?.focus();
-      return;
-    }
-    setEntries([trimmed, ...entries].slice(0, 30));
-    setFeedback(replyFor(trimmed));
-    setText('');
-  };
-
-  const useChip = (chip: string) => {
-    setText(chip);
-    setFeedback('');
-    inputRef.current?.focus();
-  };
+function FuelCard() {
+  const [food] = useLocalStorage<FoodDay>('baseline.food.v1', DEFAULT_FOOD_DAY);
+  const [log] = useLocalStorage<DailyLog>('baseline.log.v1', DEFAULT_LOG);
+  const totals = dayTotals(food);
+  const water = Math.round(log.water + totals.water);
+  const protein = Math.round(log.protein + totals.protein);
+  const items = [
+    { key: 'kcal', label: 'Calories', kind: 'bowl' as const, value: totals.kcal, goal: CALORIE_GOAL, unit: 'kcal' },
+    { key: 'protein', label: 'Protein', kind: 'shaker' as const, value: protein, goal: PROTEIN_GOAL, unit: 'g' },
+    { key: 'water', label: 'Water', kind: 'glass' as const, value: water, goal: WATER_GOAL, unit: 'oz' },
+    { key: 'sugar', label: 'Sugars', kind: 'jar' as const, value: totals.sugar, goal: SUGAR_GOAL, unit: 'g' },
+    { key: 'carbs', label: 'Carbs', kind: 'loaf' as const, value: totals.carbs, goal: CARBS_GOAL, unit: 'g' },
+  ];
+  const onTarget = items.filter((item) =>
+    item.key === 'sugar' ? item.value <= item.goal : item.value >= item.goal,
+  ).length;
+  const fmt = (value: number) => Math.round(value).toLocaleString('en-US');
 
   return (
-    <section className="card checkin-card" aria-label="Daily check-in">
-      <div className="checkin-head">
-        <div>
-          <div className="card-kicker">
-            <Sparkles size={13} />
-            Daily check-in
-            <span className="dot-sep" />
-            {TODAY_SHORT}
-          </div>
-          <h2 className="checkin-question">How’s your day going?</h2>
-        </div>
-        {entries.length > 0 && (
-          <span className="badge badge-lime" title={entries.slice(0, 5).join(' · ')}>
-            {entries.length} logged
+    <section className="card fuel-card" aria-label="Today's food and water goals">
+      <div className="card-head">
+        <div className="heading-with-icon">
+          <span className="icon-chip accent-lime">
+            <Flame size={14} />
           </span>
-        )}
-      </div>
-      <form className="checkin-form" onSubmit={submit}>
-        <input
-          ref={inputRef}
-          type="text"
-          value={text}
-          onChange={(event) => {
-            setText(event.target.value);
-            if (feedback) setFeedback('');
-          }}
-          placeholder="Type or paste anything — I’ll sort it into your plan."
-          aria-label="Daily check-in note"
-          autoComplete="off"
-        />
-        <button type="submit" className="send-btn" aria-label="Save check-in">
-          <ArrowUp size={18} strokeWidth={2.4} />
-        </button>
-      </form>
-      {!feedback && (
-        <div className="checkin-chips" aria-label="Quick prompts">
-          {CHECK_IN_CHIPS.map((chip) => (
-            <button type="button" className="chip" key={chip} onClick={() => useChip(chip)}>
-              <Plus size={11} strokeWidth={2.4} />
-              {chip}
-            </button>
-          ))}
+          <h2>Today’s fuel</h2>
         </div>
-      )}
-      <p className="checkin-feedback" aria-live="polite">
-        {feedback}
-      </p>
+        <span className={`badge ${onTarget >= 4 ? 'badge-lime' : 'soft-pill'}`}>{onTarget} of 5 goals</span>
+      </div>
+      <div className="fuel-strip">
+        {items.map((item) => {
+          const pct = Math.round((item.value / Math.max(1, item.goal)) * 100);
+          const over = item.value > item.goal;
+          return (
+            <a
+              className={`fuel-item accent-${item.key}${over ? ' is-over' : ''}`}
+              href="#food"
+              key={item.key}
+              aria-label={`${item.label}: ${fmt(item.value)} of ${fmt(item.goal)} ${item.unit}. Open Food.`}
+            >
+              <span className="fuel-vessel" aria-hidden="true">
+                <FillGauge kind={item.kind} pct={item.value / Math.max(1, item.goal)} over={over} />
+              </span>
+              <b className="fuel-value">
+                {fmt(item.value)}
+                <small>{item.unit}</small>
+              </b>
+              <span className="fuel-label">{item.label}</span>
+              <span className="fuel-pct">{pct}%</span>
+            </a>
+          );
+        })}
+      </div>
+      <a className="fuel-more" href="#food">
+        Log food and water
+      </a>
     </section>
   );
 }
@@ -711,7 +682,7 @@ export default function Today({ garmin }: { garmin?: GarminData | null }) {
         <StepsCard garmin={data} />
       </div>
       <div className="stack col-center">
-        <CheckInCard />
+        <FuelCard />
         <div className="center-mid">
           <PlanCard />
           <EffectCard />
