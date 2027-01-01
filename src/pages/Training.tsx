@@ -95,9 +95,9 @@ function MuscleCard() {
 /* ----------------------------- Recovered card ---------------------------- */
 
 function recoveryColors(value: number): { from: string; to: string; label: string } {
-  if (value >= 67) return { from: '#D9F26B', to: '#6FE3C1', label: 'Fresh' };
-  if (value >= 45) return { from: '#F6C76C', to: '#E8B45A', label: 'Building' };
-  return { from: '#FFA183', to: '#FF8A8A', label: 'Needs rest' };
+  if (value >= 67) return { from: '#c9b8ff', to: '#a9a5bb', label: 'Fresh' };
+  if (value >= 45) return { from: '#d6cfeb', to: '#c4bdd8', label: 'Building' };
+  return { from: '#b3adc6', to: '#c9c3db', label: 'Needs rest' };
 }
 
 function RecoveredCard() {
@@ -112,7 +112,7 @@ function RecoveredCard() {
           const colors = recoveryColors(muscle.value);
           return (
             <div className="recovery-item" key={muscle.key} title={`${muscle.label}: ${muscle.value}% recovered`}>
-              <Ring value={muscle.value} size={58} stroke={6} from={colors.from} to={colors.to} track="rgba(244,241,230,0.07)">
+              <Ring value={muscle.value} size={58} stroke={6} from={colors.from} to={colors.to} track="rgba(243, 241, 248,0.07)">
                 <span className="recovery-num">{muscle.value}</span>
               </Ring>
               <span className="recovery-label">{muscle.label}</span>
@@ -122,13 +122,13 @@ function RecoveredCard() {
       </div>
       <div className="recovery-legend">
         <span>
-          <i style={{ background: '#FFA183' }} /> Needs rest
+          <i style={{ background: '#b3adc6' }} /> Needs rest
         </span>
         <span>
-          <i style={{ background: '#F6C76C' }} /> Building
+          <i style={{ background: '#d6cfeb' }} /> Building
         </span>
         <span>
-          <i style={{ background: '#D9F26B' }} /> Fresh
+          <i style={{ background: '#c9b8ff' }} /> Fresh
         </span>
       </div>
     </section>
@@ -263,12 +263,12 @@ function FitnessCard() {
         <svg viewBox={`0 0 ${FIT_W} ${FIT_H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={`fit-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#D9F26B" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#D9F26B" stopOpacity="0" />
+              <stop offset="0%" stopColor="#c9b8ff" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#c9b8ff" stopOpacity="0" />
             </linearGradient>
             <linearGradient id={`fit-line-${uid}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6FE3C1" />
-              <stop offset="100%" stopColor="#D9F26B" />
+              <stop offset="0%" stopColor="#a9a5bb" />
+              <stop offset="100%" stopColor="#c9b8ff" />
             </linearGradient>
           </defs>
           {[40, 55, 70, 85].map((tick) => (
@@ -278,7 +278,7 @@ function FitnessCard() {
               x2={FIT_W - FIT_PX}
               y1={yFor(tick)}
               y2={yFor(tick)}
-              stroke="rgba(244,241,230,0.07)"
+              stroke="rgba(243, 241, 248,0.07)"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
@@ -287,7 +287,7 @@ function FitnessCard() {
           <path
             d={fatLine}
             fill="none"
-            stroke="#FFA183"
+            stroke="#b3adc6"
             strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
