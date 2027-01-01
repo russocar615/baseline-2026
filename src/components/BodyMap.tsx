@@ -1,307 +1,634 @@
-import { Fragment, type CSSProperties } from 'react';
-import { heatColor } from '../chartUtils';
+import { useId, type CSSProperties, type ReactNode } from 'react';
 import type { MuscleKey } from '../data';
+import { mixHex, type BodyLook } from '../bodyLook';
 
 type BodyView = 'front' | 'back';
 
-const INK = 'rgba(36, 36, 34, 0.5)';
-const INK_SOFT = 'rgba(36, 36, 34, 0.28)';
+type Palette = {
+  skin: string;
+  hi: string;
+  sh: string;
+  deep: string;
+  line: string;
+  hair: string;
+  hairHi: string;
+  brow: string;
+};
 
-function hotGlow(load: number): CSSProperties | undefined {
-  if (load < 0.55) return undefined;
+function paletteFor(look: BodyLook): Palette {
+  const skin = look.skin || '#d9a683';
+  const hair = look.hair || '#2c211b';
   return {
-    filter: `drop-shadow(0 0 ${Math.round(4 + load * 7)}px rgba(72, 245, 196, ${(0.25 + load * 0.4).toFixed(2)}))`,
+    skin,
+    hi: mixHex(skin, '#fff4e2', 0.34),
+    sh: mixHex(skin, '#2a150c', 0.34),
+    deep: mixHex(skin, '#1a0c06', 0.62),
+    line: mixHex(skin, '#2a150c', 0.7),
+    hair,
+    hairHi: mixHex(hair, '#fff4e2', 0.22),
+    brow: mixHex(hair, '#1a0f09', 0.35),
   };
 }
 
-/* ------------------------------ Front muscles ----------------------------- */
+const MINT = '#48f5c4';
+const MINT_DEEP = '#1f9e80';
 
-function FrontMuscles({ loads }: { loads: Record<MuscleKey, number> }) {
-  const upper = heatColor(loads.upper);
-  const core = heatColor(loads.core);
-  const quads = heatColor(loads.quads);
-  const calves = heatColor(loads.calves);
+function hotGlow(load: number): CSSProperties | undefined {
+  if (load < 0.5) return undefined;
+  return {
+    filter: `drop-shadow(0 0 ${Math.round(3 + load * 6)}px rgba(72, 245, 196, ${(0.25 + load * 0.4).toFixed(2)}))`,
+  };
+}
+
+function heat(load: number) {
+  const k = Math.max(0, Math.min(1, load));
+  return {
+    fillOpacity: Number((0.05 + k * 0.64).toFixed(2)),
+    strokeOpacity: Number((0.14 + k * 0.56).toFixed(2)),
+    style: hotGlow(k),
+  };
+}
+
+/** Draw a right-side shape and its mirrored copy on the left. */
+function Pair({ id, children }: { id: string; children: ReactNode }) {
   return (
-    <g className="body-muscles">
+    <>
+      <g id={id}>{children}</g>
+      <use href={`#${id}`} transform="translate(260 0) scale(-1 1)" />
+    </>
+  );
+}
+
+/* ---------------------------------- Legs ---------------------------------- */
+
+function Legs({ p, uid, gradId }: { p: Palette; uid: string; gradId: string }) {
+  return (
+    <g className="body-legs">
+      <g fill={`url(#${gradId})`} stroke={p.line} strokeOpacity="0.5" strokeWidth="0.9" strokeLinejoin="round">
+        <Pair id={`${uid}-leg`}>
+          <path d="M 131 224 C 143 221 154 229 157 245 C 160 262 155 280 151 294 C 155 308 156 324 153 342 C 151 356 148 368 148 378 L 137 378 C 137 366 134 354 133 342 C 131 328 131 316 133 302 C 131 288 130 270 130 250 L 130 234 Z" />
+          <path d="M 137 377 L 148 377 C 149 383 152 387 157 389 C 162 391 164 394 163 397 C 162 400 157 401 152 401 L 143 401 C 139 400 136 397 136 392 Z" />
+        </Pair>
+      </g>
+      <g fill="none" stroke={p.line} strokeOpacity="0.3" strokeWidth="0.8" strokeLinecap="round">
+        <Pair id={`${uid}-leglines`}>
+          <path d="M 143 248 C 142 266 142 282 143 295" />
+          <path d="M 135 318 C 136 336 137 352 138 366" />
+          <path d="M 150 394 C 148 397 146 398 143 398" />
+          <path d="M 155 393 C 152 395 151 396 150 397" />
+          <path d="M 146 379 C 148 384 150 386 154 388" />
+        </Pair>
+      </g>
+      <g fill={p.hi} fillOpacity="0.16" stroke={p.line} strokeOpacity="0.16" strokeWidth="0.6">
+        <Pair id={`${uid}-knee`}>
+          <ellipse cx="143" cy="299" rx="6" ry="7.2" />
+        </Pair>
+      </g>
+    </g>
+  );
+}
+
+/* ---------------------------------- Arms ---------------------------------- */
+
+function Arms({
+  p,
+  uid,
+  gradId,
+  triceps,
+}: {
+  p: Palette;
+  uid: string;
+  gradId: string;
+  triceps?: boolean;
+}) {
+  return (
+    <g className="body-arms">
+      <g fill={`url(#${gradId})`} stroke={p.line} strokeOpacity="0.5" strokeWidth="0.9" strokeLinejoin="round">
+        <Pair id={`${uid}-arm`}>
+          <path d="M 103 90 C 95 92 88 98 86 106 C 84 114 85 120 86 128 C 86 140 85 152 83 162 C 80 174 77 186 76 200 C 75 208 74 214 74 220 L 86 222 C 86 214 87 204 89 194 C 91 184 94 174 97 166 C 100 156 103 148 104 138 C 105 128 106 118 106 108 C 106 100 105 94 103 90 Z" />
+          <path d="M 74 219 C 71 228 69 238 71 247 C 72 252 77 254 81 252 C 85 250 87 243 86 235 C 89 239 92 236 91 230 C 90 226 88 224 86 221 Z" />
+        </Pair>
+      </g>
+      <g fill="none" stroke={p.line} strokeOpacity="0.34" strokeWidth="0.8" strokeLinecap="round">
+        <Pair id={`${uid}-armlines`}>
+          <path d="M 88 124 C 92 121 97 117 101 111" />
+          <path d="M 83 162 C 87 164 92 164 96 161" />
+          <path d={triceps ? 'M 98 130 C 94 142 90 152 87 162' : 'M 104 128 C 100 140 96 152 92 162'} />
+          <path d="M 75 236 C 75 242 76 247 78 250 M 79 236 C 79 242 80 247 82 250" />
+          <path d="M 89 172 C 86 186 84 200 83 212" />
+        </Pair>
+      </g>
+    </g>
+  );
+}
+
+/* ---------------------------------- Torso --------------------------------- */
+
+const TORSO_PATH =
+  'M 130 72 C 124 72 118 74 112 78 C 102 82 94 88 92 98 C 96 110 100 122 101 134 C 104 148 109 162 110 176 C 109 190 105 202 105 214 C 112 224 121 229 130 229 C 139 229 148 224 155 214 C 155 202 151 190 150 176 C 151 162 156 148 159 134 C 160 122 164 110 168 98 C 166 88 158 82 148 78 C 142 74 136 72 130 72 Z';
+
+function TorsoFront({ p, gradId }: { p: Palette; gradId: string }) {
+  return (
+    <g className="body-torso">
+      <path
+        d={TORSO_PATH}
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      {/* soft side shadow and chest light */}
+      <path
+        d="M 151 96 C 157 112 158 130 154 150 C 151 164 150 176 151 190 C 152 200 154 208 154 214"
+        fill="none"
+        stroke={p.sh}
+        strokeOpacity="0.24"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 100 104 C 98 116 99 126 102 136"
+        fill="none"
+        stroke={p.sh}
+        strokeOpacity="0.16"
+        strokeWidth="2.4"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 114 100 C 120 96 128 96 134 100"
+        fill="none"
+        stroke={p.hi}
+        strokeOpacity="0.4"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+      />
+      {/* clavicles, sternum, hips and pec line */}
+      <g fill="none" stroke={p.line} strokeOpacity="0.42" strokeWidth="0.85" strokeLinecap="round">
+        <path d="M 102 92 C 110 89.5 118 90 126 94 M 158 92 C 150 89.5 142 90 134 94" />
+        <path d="M 130 102 L 130 138" strokeOpacity="0.26" />
+        <path d="M 110 200 C 114 209 121 215 129 219 M 150 200 C 146 209 139 215 131 219" />
+        <path d="M 131 134 C 138 140 148 140 155 133 M 129 134 C 122 140 112 140 105 133" strokeOpacity="0.4" />
+      </g>
+      <circle cx="130" cy="197" r="1.5" fill={p.deep} fillOpacity="0.55" />
+    </g>
+  );
+}
+
+function TorsoBack({ p, gradId }: { p: Palette; gradId: string }) {
+  return (
+    <g className="body-torso">
+      <path
+        d={TORSO_PATH}
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 151 96 C 157 112 158 130 154 150 C 151 164 150 176 151 190 C 152 200 154 208 154 214"
+        fill="none"
+        stroke={p.sh}
+        strokeOpacity="0.24"
+        strokeWidth="3.2"
+        strokeLinecap="round"
+      />
+      {/* spine groove, shoulder blades and lower back */}
+      <g fill="none" stroke={p.line} strokeOpacity="0.4" strokeWidth="0.85" strokeLinecap="round">
+        <path d="M 130 86 C 130 110 130 140 130 170 C 130 190 130 206 130 220" strokeOpacity="0.2" strokeWidth="2.4" />
+        <path d="M 102 118 C 106 114 112 113 119 116 M 158 118 C 154 114 148 113 141 116" />
+        <path d="M 106 132 C 110 138 116 141 122 142 M 154 132 C 150 138 144 141 138 142" />
+        <path d="M 110 158 C 108 172 108 188 112 202 M 150 158 C 152 172 152 188 148 202" strokeOpacity="0.3" />
+        <path d="M 102 92 C 110 89.5 118 90 126 94 M 158 92 C 150 89.5 142 90 134 94" />
+      </g>
+    </g>
+  );
+}
+
+/* ---------------------------------- Shorts -------------------------------- */
+
+function Shorts({ back }: { back?: boolean }) {
+  return (
+    <g className="body-shorts">
+      <path
+        d="M 103 206 C 112 202 121 200 130 200 C 139 200 148 202 157 206 C 159 220 160 236 160 250 C 152 254 143 253 136 249 L 130 240 L 124 249 C 117 253 108 254 100 250 C 100 236 101 220 103 206 Z"
+        fill="#242424"
+        stroke="#121211"
+        strokeWidth="0.9"
+        strokeLinejoin="round"
+      />
+      <path
+        d="M 105 211 C 113 207.5 122 206.5 130 206.5 C 138 206.5 147 207.5 155 211"
+        fill="none"
+        stroke="#48f5c4"
+        strokeWidth="1.5"
+        strokeOpacity="0.85"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 156 210 C 158 224 159 238 158 249 M 104 210 C 102 224 101 238 102 249"
+        fill="none"
+        stroke="#48f5c4"
+        strokeWidth="1.1"
+        strokeOpacity="0.42"
+        strokeLinecap="round"
+      />
+      {back ? (
+        <>
+          <path d="M 130 205 C 130 214 130 226 130 238" fill="none" stroke="#48f5c4" strokeOpacity="0.3" strokeWidth="1" />
+          <path
+            d="M 130 234 C 122 242 111 243 103 239 M 130 234 C 138 242 149 243 157 239"
+            fill="none"
+            stroke="#0d0d0c"
+            strokeOpacity="0.75"
+            strokeWidth="1.2"
+            strokeLinecap="round"
+          />
+        </>
+      ) : (
+        <>
+          <path
+            d="M 126 212 C 125 218 124 223 124 227 M 134 212 C 135 218 136 223 136 227"
+            fill="none"
+            stroke="#f5f1e8"
+            strokeOpacity="0.6"
+            strokeWidth="1"
+            strokeLinecap="round"
+          />
+          <circle cx="130" cy="212" r="1.6" fill="#48f5c4" />
+        </>
+      )}
+    </g>
+  );
+}
+
+/* ----------------------------------- Head --------------------------------- */
+
+function HeadFront({ p, gradId }: { p: Palette; gradId: string }) {
+  return (
+    <g className="body-head">
+      {/* neck */}
+      <path
+        d="M 120 54 C 121 63 120 71 117 77 C 121 81 126 82 130 82 C 134 82 139 81 143 77 C 140 71 139 63 140 54 Z"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.9"
+      />
+      <path
+        d="M 120 60 C 124 65 136 65 140 60 C 138 67 134 69 130 69 C 126 69 122 67 120 60 Z"
+        fill={p.sh}
+        fillOpacity="0.3"
+      />
+      <path
+        d="M 122 62 C 124 67 127 71 129 75 M 138 62 C 136 67 133 71 131 75"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.28"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+      {/* ears */}
+      <ellipse
+        cx="114"
+        cy="38"
+        rx="3.2"
+        ry="6.4"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.8"
+      />
+      <ellipse
+        cx="146"
+        cy="38"
+        rx="3.2"
+        ry="6.4"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.8"
+      />
+      <path
+        d="M 114.4 35 C 112.8 36 112.8 40 114.2 41.2 M 145.6 35 C 147.2 36 147.2 40 145.8 41.2"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.45"
+        strokeWidth="0.7"
+        strokeLinecap="round"
+      />
+      {/* face */}
+      <path
+        d="M 115 30 C 115 19 121 12 130 12 C 139 12 145 19 145 30 C 145 39 144 46 141 52 C 138 57 134 62 130 62 C 126 62 122 57 119 52 C 116 46 115 39 115 30 Z"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.55"
+        strokeWidth="0.9"
+      />
+      {/* cheek and jaw shading */}
+      <path
+        d="M 117.5 42 C 118.5 48 121 53 124 56 M 142.5 42 C 141.5 48 139 53 136 56"
+        fill="none"
+        stroke={p.sh}
+        strokeOpacity="0.35"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      {/* hair */}
+      <path
+        d="M 114 31 C 111 20 117 8 130 8 C 143 8 149 20 146 31 C 145 24.5 142 21 138 22 C 134 17 126 17 122 22 C 118 21 115 24.5 114 31 Z"
+        fill={p.hair}
+      />
+      <path d="M 115 29 L 115.5 36 L 117.5 36 L 117 29 Z M 145 29 L 144.5 36 L 142.5 36 L 143 29 Z" fill={p.hair} />
+      <path
+        d="M 120 14 C 124 10.5 132 9.5 138 12.5"
+        fill="none"
+        stroke={p.hairHi}
+        strokeOpacity="0.35"
+        strokeWidth="1.4"
+        strokeLinecap="round"
+      />
+      {/* brows */}
+      <path d="M 118 31.6 C 121 29.8 125 29.8 128 31" fill="none" stroke={p.brow} strokeWidth="1.6" strokeLinecap="round" />
+      <path d="M 142 31.6 C 139 29.8 135 29.8 132 31" fill="none" stroke={p.brow} strokeWidth="1.6" strokeLinecap="round" />
+      {/* eyes */}
+      <ellipse cx="122.4" cy="35.6" rx="3.1" ry="1.85" fill="#fffdf8" />
+      <circle cx="122.6" cy="35.7" r="1.5" fill="#4b3524" />
+      <circle cx="122.6" cy="35.7" r="0.7" fill="#17100b" />
+      <circle cx="122.1" cy="35.2" r="0.42" fill="#ffffff" />
+      <path d="M 119.3 35 C 120.7 33.6 124 33.6 125.4 35.2" fill="none" stroke={p.line} strokeWidth="0.9" strokeLinecap="round" />
+      <ellipse cx="137.6" cy="35.6" rx="3.1" ry="1.85" fill="#fffdf8" />
+      <circle cx="137.4" cy="35.7" r="1.5" fill="#4b3524" />
+      <circle cx="137.4" cy="35.7" r="0.7" fill="#17100b" />
+      <circle cx="137.9" cy="35.2" r="0.42" fill="#ffffff" />
+      <path d="M 140.7 35 C 139.3 33.6 136 33.6 134.6 35.2" fill="none" stroke={p.line} strokeWidth="0.9" strokeLinecap="round" />
+      {/* nose */}
+      <path
+        d="M 128.5 36.5 C 128 40 127.5 43 127.3 45.2 M 131.5 36.5 C 132 40 132.5 43 132.7 45.2"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.32"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 126.9 45.8 C 125.9 46.6 126.6 47.5 128.4 47.3 M 133.1 45.8 C 134.1 46.6 133.4 47.5 131.6 47.3"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.6"
+        strokeWidth="0.9"
+        strokeLinecap="round"
+      />
+      <ellipse cx="127.4" cy="46.5" rx="0.65" ry="0.4" fill={p.deep} fillOpacity="0.6" />
+      <ellipse cx="132.6" cy="46.5" rx="0.65" ry="0.4" fill={p.deep} fillOpacity="0.6" />
+      {/* mouth and chin */}
+      <path
+        d="M 124.8 51.2 C 127 50.2 128.6 50.6 130 50.6 C 131.4 50.6 133 50.2 135.2 51.2"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.72"
+        strokeWidth="1"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 126 51.9 C 128 53.4 132 53.4 134 51.9"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.42"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+      <path
+        d="M 127 57.2 C 129 58.6 131 58.6 133 57.2"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.28"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+    </g>
+  );
+}
+
+function HeadBack({ p, gradId }: { p: Palette; gradId: string }) {
+  return (
+    <g className="body-head">
+      <path
+        d="M 120 54 C 121 63 120 71 117 77 C 121 81 126 82 130 82 C 134 82 139 81 143 77 C 140 71 139 63 140 54 Z"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.9"
+      />
+      <path
+        d="M 122 63 C 124 68 127 72 130 76 M 138 63 C 136 68 133 72 130 76"
+        fill="none"
+        stroke={p.line}
+        strokeOpacity="0.26"
+        strokeWidth="0.8"
+        strokeLinecap="round"
+      />
+      <ellipse
+        cx="114"
+        cy="38"
+        rx="3.2"
+        ry="6.4"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.8"
+      />
+      <ellipse
+        cx="146"
+        cy="38"
+        rx="3.2"
+        ry="6.4"
+        fill={`url(#${gradId})`}
+        stroke={p.line}
+        strokeOpacity="0.5"
+        strokeWidth="0.8"
+      />
+      {/* short hair on the back of the head, faded at the neckline */}
+      <path
+        d="M 114 32 C 112 18 119 8 130 8 C 141 8 148 18 146 32 C 145 40 142 46 138 50 C 134 53 126 53 122 50 C 118 46 115 40 114 32 Z"
+        fill={p.hair}
+      />
+      <path
+        d="M 117 38 C 121 45 126 49 130 51 C 134 49 139 45 143 38 C 140 45 136 50 130 52 C 124 50 120 45 117 38 Z"
+        fill={p.sh}
+        fillOpacity="0.3"
+      />
+      <path
+        d="M 120 15 C 124 11 132 10 138 13"
+        fill="none"
+        stroke={p.hairHi}
+        strokeOpacity="0.32"
+        strokeWidth="1.5"
+        strokeLinecap="round"
+      />
+
+    </g>
+  );
+}
+
+/* ------------------------------ Muscle overlays --------------------------- */
+
+function FrontMuscles({ loads, uid }: { loads: Record<MuscleKey, number>; uid: string }) {
+  return (
+    <g className="body-muscles" fill={MINT} stroke={MINT_DEEP} strokeWidth="0.9" strokeLinejoin="round">
       {/* Upper body: neck, shoulders, chest, biceps, forearms */}
-      <g fill={upper} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.upper)}>
-        {/* sternocleidomastoid */}
-        <path d="M 121 60 L 128 80 L 122 81 Z" opacity="0.85" />
-        <path d="M 139 60 L 132 80 L 138 81 Z" opacity="0.85" />
-        {/* deltoids */}
-        <path d="M 86 93 C 77 98 74 108 77 119 C 83 117 89 110 93 101 Z" />
-        <path d="M 174 93 C 183 98 186 108 183 119 C 177 117 171 110 167 101 Z" />
-        {/* pectorals */}
-        <path d="M 129 107 C 119 101 103 104 97 113 C 95 121 100 131 110 135 C 119 137 126 132 129 125 Z" />
-        <path d="M 131 107 C 141 101 157 104 163 113 C 165 121 160 131 150 135 C 141 137 134 132 131 125 Z" />
-        {/* biceps */}
-        <path d="M 84 128 C 78 142 73 154 70 168 L 79 171 C 84 157 89 143 92 131 Z" opacity="0.92" />
-        <path d="M 176 128 C 182 142 187 154 190 168 L 181 171 C 176 157 171 143 168 131 Z" opacity="0.92" />
-        {/* forearms */}
-        <path d="M 68 175 C 66 188 67 202 70 214 L 79 213 C 81 200 81 187 79 175 Z" opacity="0.85" />
-        <path d="M 192 175 C 194 188 193 202 190 214 L 181 213 C 179 200 179 187 181 175 Z" opacity="0.85" />
+      <g {...heat(loads.upper)}>
+        <Pair id={`${uid}-delt-f`}>
+          <path d="M 100 90 C 91 92 85 100 86 114 C 87 122 92 126 98 122 C 104 114 107 102 104 92 Z" />
+        </Pair>
+        <Pair id={`${uid}-pec-f`}>
+          <path d="M 131 106 C 140 100 152 104 159 112 C 161 122 157 133 148 138 C 140 141 134 138 131 130 Z" />
+        </Pair>
+        <Pair id={`${uid}-bic-f`}>
+          <path d="M 88 127 C 86 140 84 151 82 162 L 92 165 C 94 152 98 140 102 130 Z" />
+        </Pair>
+        <Pair id={`${uid}-fore-f`}>
+          <path d="M 79 168 C 76 182 74 198 73 214 L 83 216 C 85 200 87 184 91 170 Z" />
+        </Pair>
+        <Pair id={`${uid}-scm-f`}>
+          <path d="M 132 58 L 135 73 L 131 75 Z" />
+        </Pair>
       </g>
 
       {/* Core: abs, obliques, serratus */}
-      <g fill={core} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.core)}>
-        {[142, 158, 174].map((y) => (
-          <Fragment key={y}>
-            <rect x="118.5" y={y} width="10" height="13.5" rx="3.2" />
-            <rect x="131.5" y={y} width="10" height="13.5" rx="3.2" />
-          </Fragment>
-        ))}
-        <path d="M 118 191 L 128 191 L 127 214 C 123 215 119 213 117 210 Z" />
-        <path d="M 142 191 L 132 191 L 133 214 C 137 215 141 213 143 210 Z" />
-        {/* obliques */}
-        <path d="M 110 146 C 107 158 106 172 108 186 L 114 184 C 113 171 114 158 116 147 Z" opacity="0.85" />
-        <path d="M 150 146 C 153 158 154 172 152 186 L 146 184 C 147 171 146 158 144 147 Z" opacity="0.85" />
-        {/* serratus hints */}
-        {[150, 158, 166].map((y) => (
-          <Fragment key={y}>
-            <path d={`M 103 ${y} L 109 ${y + 4} L 107 ${y + 9} L 101 ${y + 5} Z`} opacity="0.6" />
-            <path d={`M 157 ${y} L 151 ${y + 4} L 153 ${y + 9} L 159 ${y + 5} Z`} opacity="0.6" />
-          </Fragment>
-        ))}
+      <g {...heat(loads.core)}>
+        <rect x="131.5" y="142" width="8" height="14" rx="3" />
+        <rect x="131.5" y="160" width="8" height="14" rx="3" />
+        <rect x="131.5" y="177" width="8" height="14" rx="3" />
+        <rect x="120.5" y="142" width="8" height="14" rx="3" />
+        <rect x="120.5" y="160" width="8" height="14" rx="3" />
+        <rect x="120.5" y="177" width="8" height="14" rx="3" />
+        <path d="M 131.5 193 L 139.5 193 L 138.5 205 C 136.5 207.5 133.5 207.5 131.5 205 Z" />
+        <path d="M 128.5 193 L 120.5 193 L 121.5 205 C 123.5 207.5 126.5 207.5 128.5 205 Z" />
+        <Pair id={`${uid}-obl-f`}>
+          <path d="M 111 144 C 107 157 106 173 109 189 L 117 187 C 114 173 115 158 119 147 Z" />
+        </Pair>
+        <Pair id={`${uid}-ser-f`}>
+          <path d="M 105 152 L 111 155 L 110 160 L 104 157 Z" opacity="0.8" />
+          <path d="M 104 161 L 110 164 L 109 169 L 103 166 Z" opacity="0.8" />
+          <path d="M 103 170 L 109 173 L 108 178 L 102 175 Z" opacity="0.8" />
+        </Pair>
       </g>
 
       {/* Quads: three heads per leg */}
-      <g fill={quads} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.quads)}>
-        {/* left leg */}
-        <path d="M 112 247 C 108 260 107 276 109 291 L 116 292 C 114 278 114 262 117 248 Z" />
-        <path d="M 119 247 C 117 262 117 279 118 295 L 125 295 C 125 279 124 262 124 248 Z" />
-        <path d="M 126 253 C 125 267 125 281 125 292 L 132 288 C 133 277 133 264 131 254 Z" opacity="0.9" />
-        {/* right leg */}
-        <path d="M 148 247 C 152 260 153 276 151 291 L 144 292 C 146 278 146 262 143 248 Z" />
-        <path d="M 141 247 C 143 262 143 279 142 295 L 135 295 C 135 279 136 262 136 248 Z" />
-        <path d="M 134 253 C 135 267 135 281 135 292 L 128 288 C 127 277 127 264 129 254 Z" opacity="0.9" />
+      <g {...heat(loads.quads)}>
+        <Pair id={`${uid}-quad-f`}>
+          <path d="M 149 245 C 156 259 156 280 150 296 L 144 296 C 146 280 146 260 143 246 Z" />
+          <path d="M 137 246 C 135 264 135 282 137 296 L 144 296 C 144 282 144 264 143 246 Z" />
+          <path d="M 132 252 C 131 266 131 282 133 294 C 136 298 140 296 141 290 C 140 276 140 262 140 252 Z" />
+        </Pair>
       </g>
 
-      {/* Calves (front view shows the shin / tibialis) */}
-      <g fill={calves} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.calves)}>
-        <path d="M 111 320 C 108 334 107 350 108 366 L 115 366 C 114 350 115 334 117 322 Z" />
-        <path d="M 149 320 C 152 334 153 350 152 366 L 145 366 C 146 350 145 334 143 322 Z" />
+      {/* Calves: shin muscle on the front */}
+      <g {...heat(loads.calves)}>
+        <Pair id={`${uid}-calf-f`}>
+          <path d="M 138 306 C 136 324 136 346 138 366 L 145 366 C 144 346 144 324 145 306 Z" />
+        </Pair>
       </g>
     </g>
   );
 }
 
-/* ------------------------------- Back muscles ----------------------------- */
-
-function BackMuscles({ loads }: { loads: Record<MuscleKey, number> }) {
-  const upper = heatColor(loads.upper);
-  const core = heatColor(loads.core);
-  const glutes = heatColor(loads.glutes);
-  const hamstrings = heatColor(loads.hamstrings);
-  const calves = heatColor(loads.calves);
+function BackMuscles({ loads, uid }: { loads: Record<MuscleKey, number>; uid: string }) {
   return (
-    <g className="body-muscles">
-      {/* Upper back: traps, rhomboids, lats, delts, triceps, forearms */}
-      <g fill={upper} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.upper)}>
-        {/* trapezius */}
-        <path d="M 130 84 C 122 86 112 90 104 98 C 111 106 121 110 130 110 C 139 110 149 106 156 98 C 148 90 138 86 130 84 Z" />
-        <path d="M 128 110 L 132 110 L 134 146 L 130 152 L 126 146 Z" opacity="0.85" />
-        {/* deltoids */}
-        <path d="M 86 93 C 77 98 74 108 77 119 C 83 117 89 110 93 101 Z" />
-        <path d="M 174 93 C 183 98 186 108 183 119 C 177 117 171 110 167 101 Z" />
-        {/* scapula / infraspinatus */}
-        <path d="M 128 112 C 118 108 104 111 98 119 C 99 130 108 138 121 140 L 128 132 Z" />
-        <path d="M 132 112 C 142 108 156 111 162 119 C 161 130 152 138 139 140 L 132 132 Z" />
-        {/* lats */}
-        <path d="M 104 136 C 101 148 101 162 105 174 L 115 170 C 112 158 112 146 114 138 Z" opacity="0.9" />
-        <path d="M 156 136 C 159 148 159 162 155 174 L 145 170 C 148 158 148 146 146 138 Z" opacity="0.9" />
-        {/* triceps */}
-        <path d="M 84 128 C 78 142 73 156 70 170 L 79 173 C 84 158 89 143 92 131 Z" opacity="0.92" />
-        <path d="M 176 128 C 182 142 187 156 190 170 L 181 173 C 176 158 171 143 168 131 Z" opacity="0.92" />
-        {/* forearms */}
-        <path d="M 68 175 C 66 188 67 202 70 214 L 79 213 C 81 200 81 187 79 175 Z" opacity="0.85" />
-        <path d="M 192 175 C 194 188 193 202 190 214 L 181 213 C 179 200 179 187 181 175 Z" opacity="0.85" />
+    <g className="body-muscles" fill={MINT} stroke={MINT_DEEP} strokeWidth="0.9" strokeLinejoin="round">
+      {/* Upper back: traps, rear delts, scapula, lats, triceps, forearms */}
+      <g {...heat(loads.upper)}>
+        <Pair id={`${uid}-trap-b`}>
+          <path d="M 131 82 C 141 84 151 90 160 98 C 153 106 143 110 131 110 Z" />
+        </Pair>
+        <Pair id={`${uid}-delt-b`}>
+          <path d="M 100 90 C 91 92 85 100 86 114 C 87 122 92 126 98 122 C 104 114 107 102 104 92 Z" />
+        </Pair>
+        <Pair id={`${uid}-scap-b`}>
+          <path d="M 131 112 C 141 108 152 111 158 119 C 157 130 148 138 136 140 L 131 132 Z" />
+        </Pair>
+        <Pair id={`${uid}-lat-b`}>
+          <path d="M 156 135 C 160 148 160 163 154 177 L 146 173 C 149 160 149 146 146 137 Z" />
+        </Pair>
+        <Pair id={`${uid}-tri-b`}>
+          <path d="M 88 127 C 86 140 84 151 82 162 L 92 165 C 94 152 98 140 102 130 Z" />
+        </Pair>
+        <Pair id={`${uid}-fore-b`}>
+          <path d="M 79 168 C 76 182 74 198 73 214 L 83 216 C 85 200 87 184 91 170 Z" />
+        </Pair>
       </g>
 
       {/* Core: erector spinae and lower back */}
-      <g fill={core} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.core)}>
-        <path d="M 117 146 C 121 148 124 152 125 158 L 124 198 C 120 198 116 196 114 192 C 112 178 113 160 117 146 Z" />
-        <path d="M 143 146 C 139 148 136 152 135 158 L 136 198 C 140 198 144 196 146 192 C 148 178 147 160 143 146 Z" />
-        <path d="M 107 158 C 105 170 105 184 109 196 L 115 192 C 112 182 112 168 114 158 Z" opacity="0.7" />
-        <path d="M 153 158 C 155 170 155 184 151 196 L 145 192 C 148 182 148 168 146 158 Z" opacity="0.7" />
+      <g {...heat(loads.core)}>
+        <Pair id={`${uid}-erector-b`}>
+          <path d="M 131.5 146 C 136 149 139 155 138 162 L 137 202 C 134 202 132 198 131.5 192 Z" />
+          <path d="M 108 156 C 105 170 105 186 109 200 L 116 196 C 113 184 113 168 116 156 Z" opacity="0.75" />
+        </Pair>
       </g>
 
-      {/* Glutes: medius and maximus */}
-      <g fill={glutes} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.glutes)}>
-        <ellipse cx="114" cy="207" rx="9" ry="5.5" transform="rotate(-12 114 207)" opacity="0.85" />
-        <ellipse cx="146" cy="207" rx="9" ry="5.5" transform="rotate(12 146 207)" opacity="0.85" />
-        <path d="M 129 216 C 121 211 108 213 105 221 C 104 232 111 241 121 242 C 126 242 129 238 129 232 Z" />
-        <path d="M 131 216 C 139 211 152 213 155 221 C 156 232 149 241 139 242 C 134 242 131 238 131 232 Z" />
+      {/* Glutes */}
+      <g {...heat(loads.glutes)}>
+        <Pair id={`${uid}-glute-b`}>
+          <path d="M 131.5 211 C 141 205 153 209 155 221 C 156 233 149 243 139 245 C 134 245 131.5 240 131.5 232 Z" />
+          <path d="M 143 202 C 149 203 155 207 157 213 C 152 215 146 214 142 211 Z" opacity="0.85" />
+        </Pair>
       </g>
 
-      {/* Hamstrings: two columns per leg */}
-      <g fill={hamstrings} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.hamstrings)}>
-        <path d="M 112 248 C 109 262 108 278 110 293 L 117 293 C 116 278 116 262 118 249 Z" />
-        <path d="M 119 249 C 118 263 119 279 120 294 L 127 292 C 128 278 127 262 125 249 Z" />
-        <path d="M 148 248 C 151 262 152 278 150 293 L 143 293 C 144 278 144 262 142 249 Z" />
-        <path d="M 141 249 C 142 263 141 279 140 294 L 133 292 C 132 278 133 262 135 249 Z" />
+      {/* Hamstrings */}
+      <g {...heat(loads.hamstrings)}>
+        <Pair id={`${uid}-ham-b`}>
+          <path d="M 145 252 C 152 264 153 280 150 296 L 143 296 C 145 280 145 264 143 252 Z" />
+          <path d="M 132 252 C 131 266 132 282 134 296 L 141 296 C 142 282 142 266 141 252 Z" />
+        </Pair>
       </g>
 
       {/* Calves: gastrocnemius heads and soleus */}
-      <g fill={calves} stroke={INK} strokeWidth="0.8" style={hotGlow(loads.calves)}>
-        <path d="M 112 318 C 107 330 106 346 109 360 L 116 358 C 113 346 114 332 118 320 Z" />
-        <path d="M 118 320 C 116 332 116 348 118 362 L 125 356 C 126 344 124 330 121 320 Z" opacity="0.88" />
-        <path d="M 148 318 C 153 330 154 346 151 360 L 144 358 C 147 346 146 332 142 320 Z" />
-        <path d="M 142 320 C 144 332 144 348 142 362 L 135 356 C 134 344 136 330 139 320 Z" opacity="0.88" />
+      <g {...heat(loads.calves)}>
+        <Pair id={`${uid}-calf-b`}>
+          <path d="M 146 305 C 153 315 153 335 148 352 L 143 350 C 145 335 145 320 142 307 Z" />
+          <path d="M 140 307 C 135 317 133 332 136 350 L 143 350 C 142 335 142 320 141 307 Z" />
+          <path d="M 139 352 C 137 360 137 367 139 373 L 146 373 C 147 366 147 358 146 352 Z" opacity="0.8" />
+        </Pair>
       </g>
     </g>
   );
 }
 
-/* ---------------------------------- Figure -------------------------------- */
-
-function BodyFigure() {
-  return (
-    <g className="body-figure">
-      {/* arms */}
-      <g fill="url(#bodyGrad)" stroke={INK} strokeWidth="1">
-        <path d="M 87 96 C 78 106 72 124 68 144 C 65 158 64 178 66 196 C 67 206 68 214 70 222 C 72 228 78 228 80 222 C 81 214 80 204 79 196 C 77 180 78 162 81 148 C 84 136 89 124 94 114 Z" />
-        <path d="M 173 96 C 182 106 188 124 192 144 C 195 158 196 178 194 196 C 193 206 192 214 190 222 C 188 228 182 228 180 222 C 179 214 180 204 181 196 C 183 180 182 162 179 148 C 176 136 171 124 166 114 Z" />
-        {/* hands + finger hints */}
-        <path d="M 68 226 C 64 234 65 242 70 246 C 74 248 79 246 81 241 C 83 235 82 228 79 224 Z" />
-        <path d="M 192 226 C 196 234 195 242 190 246 C 186 248 181 246 179 241 C 177 235 178 228 181 224 Z" />
-        <path d="M 70 236 L 71 245 M 74 236 L 75 246 M 78 235 L 78 243" fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round" />
-        <path d="M 190 236 L 189 245 M 186 236 L 185 246 M 182 235 L 182 243" fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round" />
-      </g>
-
-      {/* legs */}
-      <g fill="url(#bodyGrad)" stroke={INK} strokeWidth="1">
-        <path d="M 108 232 C 104 248 104 268 106 288 C 107 300 108 310 108 320 C 105 334 104 352 106 368 C 106 378 104 386 104 392 L 114 394 C 118 384 119 368 119 356 C 119 342 118 330 119 316 C 121 300 124 284 128 262 L 130 240 Z" />
-        <path d="M 152 232 C 156 248 156 268 154 288 C 153 300 152 310 152 320 C 155 334 156 352 154 368 C 154 378 156 386 156 392 L 146 394 C 142 384 141 368 141 356 C 141 342 142 330 141 316 C 139 300 136 284 132 262 L 130 240 Z" />
-        {/* feet + toe hints */}
-        <path d="M 104 392 C 96 394 90 397 89 401 C 89 404 96 405 104 404 C 110 403 114 401 114 394 Z" />
-        <path d="M 156 392 C 164 394 170 397 171 401 C 171 404 164 405 156 404 C 150 403 146 401 146 394 Z" />
-        <path d="M 92 399 L 100 398 M 93 402 L 102 401 M 168 399 L 160 398 M 167 402 L 158 401" fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round" />
-        {/* knee caps and shin line */}
-        <ellipse cx="113.5" cy="303" rx="7" ry="8" fill="rgba(36,36,34,0.08)" stroke={INK_SOFT} strokeWidth="0.9" />
-        <ellipse cx="146.5" cy="303" rx="7" ry="8" fill="rgba(36,36,34,0.08)" stroke={INK_SOFT} strokeWidth="0.9" />
-        <path d="M 113 316 L 112 384 M 147 316 L 148 384" fill="none" stroke={INK_SOFT} strokeWidth="0.8" strokeLinecap="round" />
-      </g>
-
-      {/* torso */}
-      <path
-        d="M 86 96 C 92 86 108 80 130 80 C 152 80 168 86 174 96 C 173 108 166 120 160 130 C 157 142 153 156 150 172 C 152 186 156 204 156 224 C 152 236 140 242 130 242 C 120 242 108 236 104 224 C 104 204 108 186 110 172 C 107 156 103 142 100 130 C 94 120 87 108 86 96 Z"
-        fill="url(#bodyGrad)"
-        stroke={INK}
-        strokeWidth="1"
-      />
-      {/* torso linework: clavicles, sternum, navel, hips */}
-      <g fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round">
-        <path d="M 96 100 C 106 97 116 98 127 103" />
-        <path d="M 164 100 C 154 97 144 98 133 103" />
-        <path d="M 130 106 L 130 126" opacity="0.6" />
-        <circle cx="130" cy="203" r="1.6" fill={INK_SOFT} stroke="none" />
-        <path d="M 108 218 C 116 226 122 230 130 232 C 138 230 144 226 152 218" opacity="0.55" />
-        <path d="M 111 126 C 114 136 116 144 115 152 M 149 126 C 146 136 144 144 145 152" opacity="0.45" />
-      </g>
-
-      {/* neck and head */}
-      <g fill="url(#bodyGrad)" stroke={INK} strokeWidth="1">
-        <path d="M 118 56 C 118 66 116 76 112 82 C 119 86 124 86 130 84 C 136 86 141 86 148 82 C 144 76 142 66 142 56 Z" />
-        <ellipse cx="110.3" cy="40" rx="3" ry="6.5" />
-        <ellipse cx="149.7" cy="40" rx="3" ry="6.5" />
-        <path d="M 111 32 C 110 20 119 13 130 13 C 141 13 150 20 149 32 C 149 44 144 55 136 61 C 132 64 128 64 124 61 C 116 55 111 44 111 32 Z" />
-      </g>
-      {/* face details */}
-      <g fill="none" stroke={INK} strokeWidth="1.1" strokeLinecap="round">
-        <path d="M 117 32 C 120 30 123 30 126 31" />
-        <path d="M 143 32 C 140 30 137 30 134 31" />
-        <circle cx="121.5" cy="37" r="1.3" fill={INK} stroke="none" />
-        <circle cx="138.5" cy="37" r="1.3" fill={INK} stroke="none" />
-        <path d="M 130 38 L 129 45 L 132 45" strokeWidth="0.9" />
-        <path d="M 124 51 C 127 53 133 53 136 51" />
-        <path d="M 119 44 C 118 48 119 51 121 53 M 141 44 C 142 48 141 51 139 53" stroke={INK_SOFT} strokeWidth="0.8" />
-        <path d="M 121 58 C 122 66 124 74 126 80 M 139 58 C 138 66 136 74 134 80" stroke={INK_SOFT} strokeWidth="0.8" />
-      </g>
-    </g>
-  );
-}
-
-function BackFigure() {
-  return (
-    <g className="body-figure">
-      {/* arms */}
-      <g fill="url(#bodyGrad)" stroke={INK} strokeWidth="1">
-        <path d="M 87 96 C 78 106 72 124 68 144 C 65 158 64 178 66 196 C 67 206 68 214 70 222 C 72 228 78 228 80 222 C 81 214 80 204 79 196 C 77 180 78 162 81 148 C 84 136 89 124 94 114 Z" />
-        <path d="M 173 96 C 182 106 188 124 192 144 C 195 158 196 178 194 196 C 193 206 192 214 190 222 C 188 228 182 228 180 222 C 179 214 180 204 181 196 C 183 180 182 162 179 148 C 176 136 171 124 166 114 Z" />
-        <path d="M 68 226 C 64 234 65 242 70 246 C 74 248 79 246 81 241 C 83 235 82 228 79 224 Z" />
-        <path d="M 192 226 C 196 234 195 242 190 246 C 186 248 181 246 179 241 C 177 235 178 228 181 224 Z" />
-        <path d="M 70 236 L 71 245 M 74 236 L 75 246 M 78 235 L 78 243" fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round" />
-        <path d="M 190 236 L 189 245 M 186 236 L 185 246 M 182 235 L 182 243" fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round" />
-      </g>
-
-      {/* legs */}
-      <g fill="url(#bodyGrad)" stroke={INK} strokeWidth="1">
-        <path d="M 108 232 C 104 248 104 268 106 288 C 107 300 108 310 108 320 C 105 334 104 352 106 368 C 106 378 104 386 104 392 L 114 394 C 118 384 119 368 119 356 C 119 342 118 330 119 316 C 121 300 124 284 128 262 L 130 240 Z" />
-        <path d="M 152 232 C 156 248 156 268 154 288 C 153 300 152 310 152 320 C 155 334 156 352 154 368 C 154 378 156 386 156 392 L 146 394 C 142 384 141 368 141 356 C 141 342 142 330 141 316 C 139 300 136 284 132 262 L 130 240 Z" />
-        <path d="M 104 392 C 98 395 92 399 92 402 C 93 405 100 405 105 403 C 111 401 114 399 114 394 Z" />
-        <path d="M 156 392 C 162 395 168 399 168 402 C 167 405 160 405 155 403 C 149 401 146 399 146 394 Z" />
-        <ellipse cx="113.5" cy="303" rx="7" ry="8" fill="rgba(36,36,34,0.08)" stroke={INK_SOFT} strokeWidth="0.9" />
-        <ellipse cx="146.5" cy="303" rx="7" ry="8" fill="rgba(36,36,34,0.08)" stroke={INK_SOFT} strokeWidth="0.9" />
-        {/* Achilles lines */}
-        <path d="M 112 370 L 111 392 M 148 370 L 149 392" fill="none" stroke={INK_SOFT} strokeWidth="0.8" strokeLinecap="round" />
-      </g>
-
-      {/* torso */}
-      <path
-        d="M 86 96 C 92 86 108 80 130 80 C 152 80 168 86 174 96 C 173 108 166 120 160 130 C 157 142 153 156 150 172 C 152 186 156 204 156 224 C 152 236 140 242 130 242 C 120 242 108 236 104 224 C 104 204 108 186 110 172 C 107 156 103 142 100 130 C 94 120 87 108 86 96 Z"
-        fill="url(#bodyGrad)"
-        stroke={INK}
-        strokeWidth="1"
-      />
-      {/* back linework: spine, shoulder blades, waist */}
-      <g fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round">
-        <path d="M 130 88 L 130 228" strokeDasharray="2 4" opacity="0.7" />
-        <path d="M 100 118 C 106 114 114 114 121 118 M 160 118 C 154 114 146 114 139 118" />
-        <path d="M 104 128 C 108 134 114 138 120 139 M 156 128 C 152 134 146 138 140 139" opacity="0.6" />
-        <path d="M 107 158 C 104 172 104 188 108 202 M 153 158 C 156 172 156 188 152 202" opacity="0.55" />
-        <path d="M 118 226 C 124 232 136 232 142 226" opacity="0.55" />
-      </g>
-
-      {/* neck and head (back view) */}
-      <g fill="url(#bodyGrad)" stroke={INK} strokeWidth="1">
-        <path d="M 118 56 C 118 66 116 76 112 82 C 119 86 124 86 130 84 C 136 86 141 86 148 82 C 144 76 142 66 142 56 Z" />
-        <ellipse cx="110.3" cy="40" rx="3" ry="6.5" />
-        <ellipse cx="149.7" cy="40" rx="3" ry="6.5" />
-        <path d="M 111 32 C 110 20 119 13 130 13 C 141 13 150 20 149 32 C 149 46 143 58 130 63 C 117 58 111 46 111 32 Z" />
-      </g>
-      {/* back of head: hairline and neck lines */}
-      <g fill="none" stroke={INK_SOFT} strokeWidth="0.9" strokeLinecap="round">
-        <path d="M 115 30 C 118 22 124 18 130 18 C 136 18 142 22 145 30" />
-        <path d="M 116 46 C 121 52 126 55 130 56 C 134 55 139 52 144 46" opacity="0.6" />
-        <path d="M 122 62 L 126 80 M 138 62 L 134 80" />
-      </g>
-    </g>
-  );
-}
+/* --------------------------------- Figure --------------------------------- */
 
 export default function BodyMap({
   loads,
   view,
   periodLabel,
+  look,
 }: {
   loads: Record<MuscleKey, number>;
   view: BodyView;
   periodLabel: string;
+  look: BodyLook;
 }) {
+  const raw = useId();
+  const uid = `bm-${raw.replace(/[^a-zA-Z0-9]/g, '')}`;
+  const p = paletteFor(look);
+  const gradId = `${uid}-skin`;
+  const glowId = `${uid}-glow`;
+
   return (
     <svg
       className="body-svg"
       viewBox="0 0 260 440"
       role="img"
-      aria-label={`Detailed muscle map, ${view} view, showing training load over the ${periodLabel}. Mint areas carried more load.`}
+      aria-label={`Muscle map, ${view} view, showing training load over the ${periodLabel}. Mint areas carried more load.`}
     >
       <defs>
-        <linearGradient id="bodyGrad" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="400">
-          <stop offset="0%" stopColor="#e2ded3" />
-          <stop offset="50%" stopColor="#c9c5ba" />
-          <stop offset="100%" stopColor="#b0aca1" />
+        <linearGradient id={gradId} x1="0.12" y1="0" x2="0.92" y2="1">
+          <stop offset="0%" stopColor={p.hi} />
+          <stop offset="42%" stopColor={p.skin} />
+          <stop offset="100%" stopColor={p.sh} />
         </linearGradient>
-        <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
+        <radialGradient id={glowId} cx="50%" cy="50%" r="50%">
           <stop offset="0%" stopColor="#48f5c4" stopOpacity="0.34" />
           <stop offset="100%" stopColor="#48f5c4" stopOpacity="0" />
         </radialGradient>
@@ -318,13 +645,24 @@ export default function BodyMap({
 
       <g className="pedestal" aria-hidden="true">
         <ellipse cx="130" cy="408" rx="90" ry="17" fill="rgba(36, 36, 34, 0.06)" />
-        <ellipse cx="130" cy="406" rx="64" ry="11" fill="url(#pedestalGlow)" />
+        <ellipse cx="130" cy="406" rx="64" ry="11" fill={`url(#${glowId})`} />
         <ellipse cx="130" cy="408" rx="84" ry="14.5" fill="none" stroke="rgba(36, 36, 34, 0.22)" strokeWidth="1.2" />
         <ellipse cx="130" cy="408" rx="56" ry="9" fill="none" stroke="rgba(36, 36, 34, 0.14)" strokeWidth="1" />
       </g>
 
-      {view === 'front' ? <BodyFigure /> : <BackFigure />}
-      {view === 'front' ? <FrontMuscles loads={loads} /> : <BackMuscles loads={loads} />}
+      <g className="body-figure">
+        <Legs p={p} uid={uid} gradId={gradId} />
+        <Arms p={p} uid={uid} gradId={gradId} triceps={view === 'back'} />
+        {view === 'front' ? (
+          <TorsoFront p={p} gradId={gradId} />
+        ) : (
+          <TorsoBack p={p} gradId={gradId} />
+        )}
+        {view === 'front' ? <HeadFront p={p} gradId={gradId} /> : <HeadBack p={p} gradId={gradId} />}
+        <Shorts back={view === 'back'} />
+      </g>
+
+      {view === 'front' ? <FrontMuscles loads={loads} uid={uid} /> : <BackMuscles loads={loads} uid={uid} />}
     </svg>
   );
 }
