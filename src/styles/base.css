@@ -5,22 +5,22 @@
 
 :root {
   color-scheme: dark;
-  --bg: #0a1310;
-  --text: #f4f1e6;
-  --text-soft: #dfe4d7;
-  --muted: #9aaca0;
-  --faint: #70857a;
-  --line: rgba(234, 243, 228, 0.08);
-  --line-strong: rgba(234, 243, 228, 0.15);
-  --lime: #d9f26b;
-  --lime-soft: #e6f88f;
-  --mint: #6fe3c1;
-  --peach: #ffa183;
-  --gold: #f6c76c;
-  --lilac: #c3b6ff;
-  --rose: #ff8a8a;
-  --card-a: rgba(25, 46, 37, 0.9);
-  --card-b: rgba(16, 31, 25, 0.94);
+  --bg: #121116;
+  --text: #f3f1f8;
+  --text-soft: #dcd9e6;
+  --muted: #a8a4b8;
+  --faint: #767288;
+  --line: rgba(236, 232, 246, 0.08);
+  --line-strong: rgba(236, 232, 246, 0.15);
+  --lime: #c9b8ff;
+  --lime-soft: #ded4ff;
+  --mint: #a9a5bb;
+  --peach: #b3adc6;
+  --gold: #d6cfeb;
+  --lilac: #e0d7ff;
+  --rose: #c9c3db;
+  --card-a: rgba(38, 35, 50, 0.9);
+  --card-b: rgba(26, 24, 34, 0.94);
   --radius: 22px;
   --sans: 'Manrope Variable', 'Manrope', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
   --serif: 'Instrument Serif', 'Iowan Old Style', Georgia, 'Times New Roman', serif;
@@ -57,10 +57,10 @@ body::before {
   z-index: -2;
   pointer-events: none;
   background:
-    radial-gradient(1100px 620px at 8% -8%, rgba(111, 227, 193, 0.13), transparent 60%),
-    radial-gradient(900px 540px at 96% 2%, rgba(255, 161, 131, 0.1), transparent 58%),
-    radial-gradient(1000px 700px at 50% 112%, rgba(217, 242, 107, 0.08), transparent 62%),
-    linear-gradient(180deg, #0c1713 0%, #0a1310 100%);
+    radial-gradient(1100px 620px at 8% -8%, rgba(169, 165, 187, 0.13), transparent 60%),
+    radial-gradient(900px 540px at 96% 2%, rgba(179, 173, 198, 0.1), transparent 58%),
+    radial-gradient(1000px 700px at 50% 112%, rgba(201, 184, 255, 0.08), transparent 62%),
+    linear-gradient(180deg, #141318 0%, #121116 100%);
 }
 
 body::after {
@@ -104,7 +104,7 @@ ul {
 }
 
 ::selection {
-  background: rgba(217, 242, 107, 0.3);
+  background: rgba(201, 184, 255, 0.3);
   color: var(--text);
 }
 
@@ -118,9 +118,9 @@ ul {
 }
 
 ::-webkit-scrollbar-thumb {
-  background: rgba(244, 241, 230, 0.14);
+  background: rgba(243, 241, 248, 0.14);
   border-radius: 999px;
-  border: 3px solid #0a1310;
+  border: 3px solid #121116;
 }
 
 .sr-only {
@@ -172,10 +172,10 @@ ul {
   width: 34px;
   height: 34px;
   border-radius: 11px;
-  color: #0c1712;
+  color: #141318;
   background: linear-gradient(135deg, var(--lime) 0%, var(--mint) 100%);
   box-shadow:
-    0 8px 22px -8px rgba(217, 242, 107, 0.55),
+    0 8px 22px -8px rgba(201, 184, 255, 0.55),
     inset 0 1px 0 rgba(255, 255, 255, 0.45);
 }
 
@@ -194,8 +194,8 @@ ul {
 .brand-year {
   padding: 3px 7px;
   border-radius: 999px;
-  border: 1px solid rgba(217, 242, 107, 0.22);
-  background: rgba(217, 242, 107, 0.1);
+  border: 1px solid rgba(201, 184, 255, 0.22);
+  background: rgba(201, 184, 255, 0.1);
   color: var(--lime);
   font-size: 10px;
   font-weight: 700;
@@ -215,7 +215,7 @@ ul {
   padding: 7px 12px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(244, 241, 230, 0.045);
+  background: rgba(243, 241, 248, 0.045);
   color: var(--muted);
   font-size: 11.5px;
   font-weight: 600;
@@ -238,7 +238,7 @@ ul {
   padding: 3px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(244, 241, 230, 0.05);
+  background: rgba(243, 241, 248, 0.05);
 }
 
 .segmented button {
@@ -258,7 +258,7 @@ ul {
 }
 
 .segmented button.is-active {
-  background: rgba(244, 241, 230, 0.13);
+  background: rgba(243, 241, 248, 0.13);
   color: var(--text);
   box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
 }
@@ -280,7 +280,7 @@ ul {
   padding: 2px;
   border-radius: 50%;
   background: conic-gradient(from 210deg, var(--lime), var(--mint), var(--lilac), var(--peach), var(--lime));
-  box-shadow: 0 8px 20px -10px rgba(111, 227, 193, 0.55);
+  box-shadow: 0 8px 20px -10px rgba(169, 165, 187, 0.55);
 }
 
 .avatar {
@@ -289,7 +289,7 @@ ul {
   width: 100%;
   height: 100%;
   border-radius: 50%;
-  background: #12241d;
+  background: #23202c;
   color: var(--text);
   font-size: 12px;
   font-weight: 700;
@@ -318,7 +318,7 @@ ul {
   padding: 14px;
   border-radius: 18px;
   border: 1px solid var(--line-strong);
-  background: #10211b;
+  background: #1d1b24;
   box-shadow: 0 26px 60px -20px rgba(0, 0, 0, 0.95);
   animation: popIn 0.18s ease both;
 }
@@ -330,7 +330,7 @@ ul {
   right: 14px;
   width: 10px;
   height: 10px;
-  background: #10211b;
+  background: #1d1b24;
   border-left: 1px solid var(--line-strong);
   border-top: 1px solid var(--line-strong);
   transform: rotate(45deg);
@@ -359,7 +359,7 @@ ul {
   padding: 8px 10px;
   border-radius: 10px;
   border: 1px solid var(--line-strong);
-  background: rgba(8, 19, 15, 0.6);
+  background: rgba(18, 16, 24, 0.6);
   color: var(--text);
   font-size: 12.5px;
   font-weight: 600;
@@ -369,7 +369,7 @@ ul {
 }
 
 .profile-field input:focus {
-  border-color: rgba(217, 242, 107, 0.45);
+  border-color: rgba(201, 184, 255, 0.45);
 }
 
 .profile-note {
@@ -387,8 +387,8 @@ ul {
   width: 100%;
   padding: 8px 10px;
   border-radius: 10px;
-  border: 1px solid rgba(255, 161, 131, 0.22);
-  background: rgba(255, 161, 131, 0.07);
+  border: 1px solid rgba(179, 173, 198, 0.22);
+  background: rgba(179, 173, 198, 0.07);
   color: var(--peach);
   font-size: 11px;
   font-weight: 650;
@@ -396,7 +396,7 @@ ul {
 }
 
 .reset-btn:hover {
-  background: rgba(255, 161, 131, 0.13);
+  background: rgba(179, 173, 198, 0.13);
 }
 
 .hero {
@@ -556,7 +556,7 @@ ul {
   padding: 4px 9px;
   border-radius: 999px;
   border: 1px solid var(--line);
-  background: rgba(244, 241, 230, 0.05);
+  background: rgba(243, 241, 248, 0.05);
   color: var(--muted);
   font-size: 10px;
   font-weight: 600;
@@ -578,26 +578,26 @@ ul {
 
 .badge-lime {
   color: var(--lime);
-  background: rgba(217, 242, 107, 0.1);
-  border: 1px solid rgba(217, 242, 107, 0.22);
+  background: rgba(201, 184, 255, 0.1);
+  border: 1px solid rgba(201, 184, 255, 0.22);
 }
 
 .badge-mint {
   color: var(--mint);
-  background: rgba(111, 227, 193, 0.09);
-  border: 1px solid rgba(111, 227, 193, 0.2);
+  background: rgba(169, 165, 187, 0.09);
+  border: 1px solid rgba(169, 165, 187, 0.2);
 }
 
 .badge-lilac {
   color: var(--lilac);
-  background: rgba(195, 182, 255, 0.1);
-  border: 1px solid rgba(195, 182, 255, 0.22);
+  background: rgba(224, 215, 255, 0.1);
+  border: 1px solid rgba(224, 215, 255, 0.22);
 }
 
 .badge-gold {
   color: var(--gold);
-  background: rgba(246, 199, 108, 0.1);
-  border: 1px solid rgba(246, 199, 108, 0.22);
+  background: rgba(214, 207, 235, 0.1);
+  border: 1px solid rgba(214, 207, 235, 0.22);
 }
 
 .badge-dot {
@@ -620,7 +620,7 @@ ul {
   height: 26px;
   border-radius: 9px;
   border: 1px solid var(--line);
-  background: rgba(244, 241, 230, 0.055);
+  background: rgba(243, 241, 248, 0.055);
   color: var(--accent, var(--lime));
 }
 
@@ -684,7 +684,7 @@ ul {
   height: 8px;
   border-radius: 50%;
   background: var(--lime);
-  border: 2px solid #0f1f19;
+  border: 2px solid #1b1a21;
   transform: translate(-50%, -50%);
   pointer-events: none;
   z-index: 2;
@@ -694,13 +694,13 @@ ul {
   width: 10px;
   height: 10px;
   box-shadow:
-    0 0 0 4px rgba(217, 242, 107, 0.16),
-    0 0 14px rgba(217, 242, 107, 0.7);
+    0 0 0 4px rgba(201, 184, 255, 0.16),
+    0 0 14px rgba(201, 184, 255, 0.7);
 }
 
 .chart-dot.is-fatigue {
   background: var(--peach);
-  box-shadow: 0 0 0 3px rgba(255, 161, 131, 0.16);
+  box-shadow: 0 0 0 3px rgba(179, 173, 198, 0.16);
 }
 
 .chart-cross {
@@ -708,7 +708,7 @@ ul {
   top: 0;
   bottom: 0;
   width: 1px;
-  background: rgba(244, 241, 230, 0.2);
+  background: rgba(243, 241, 248, 0.2);
   pointer-events: none;
 }
 
@@ -721,7 +721,7 @@ ul {
   padding: 5px 8px;
   border-radius: 9px;
   border: 1px solid var(--line-strong);
-  background: #0c1a15;
+  background: #16151b;
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.9);
   white-space: nowrap;
   pointer-events: none;
@@ -760,7 +760,7 @@ ul {
 
 .legend-swatch.is-fitness {
   background: var(--lime);
-  box-shadow: 0 0 7px rgba(217, 242, 107, 0.6);
+  box-shadow: 0 0 7px rgba(201, 184, 255, 0.6);
 }
 
 .legend-swatch.is-fatigue {
@@ -786,5 +786,6 @@ ul {
   margin-top: 4px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 8px rgba(217, 242, 107, 0.65);
+  box-shadow: 0 0 8px rgba(201, 184, 255, 0.65);
 }
+

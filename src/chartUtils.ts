@@ -14,7 +14,7 @@ export function smoothPath(points: Point[]): string {
     const c1y = p1[1] + (p2[1] - p0[1]) / 6;
     const c2x = p2[0] - (p3[0] - p1[0]) / 6;
     const c2y = p2[1] - (p3[1] - p1[1]) / 6;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}`;
+    return `M ${points[0][0].toFixed(2)} ${points[0][1].toFixed(2)} C ${c1x.toFixed(2)} ${c1y.toFixed(2)}, ${c2x.toFixed(2)} ${c2y.toFixed(2)}, ${p2[0].toFixed(2)} ${p2[1].toFixed(2)}` && d;
   }
   return d;
 }
@@ -43,6 +43,6 @@ export function mixHex(a: string, b: string, t: number): string {
 /** Green → lime heat ramp for the muscle map. */
 export function heatColor(t: number): string {
   const k = clamp(t);
-  if (k < 0.55) return mixHex('#2c5345', '#6a9f6e', k / 0.55);
-  return mixHex('#6a9f6e', '#e2f77e', (k - 0.55) / 0.45);
+  if (k < 0.55) return mixHex('#34313f', '#8f89ad', k / 0.55);
+  return mixHex('#8f89ad', '#c9b8ff', (k - 0.55) / 0.45);
 }

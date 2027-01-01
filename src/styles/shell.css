@@ -10,8 +10,8 @@
   gap: 4px;
   padding: 6px;
   border-radius: 999px;
-  border: 1px solid rgba(234, 243, 228, 0.12);
-  background: rgba(12, 24, 19, 0.84);
+  border: 1px solid rgba(236, 232, 246, 0.12);
+  background: rgba(24, 22, 32, 0.84);
   box-shadow:
     0 20px 50px -18px rgba(0, 0, 0, 0.9),
     inset 0 1px 0 rgba(255, 255, 255, 0.06);
@@ -41,9 +41,9 @@
 
 .bottom-nav button.is-active {
   background: var(--lime);
-  color: #13200b;
+  color: #1c1630;
   box-shadow:
-    0 10px 24px -10px rgba(217, 242, 107, 0.6),
+    0 10px 24px -10px rgba(201, 184, 255, 0.6),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
 }
 
@@ -72,10 +72,10 @@
 @keyframes pulse {
   0%,
   100% {
-    box-shadow: 0 0 0 3px rgba(217, 242, 107, 0.14);
+    box-shadow: 0 0 0 3px rgba(201, 184, 255, 0.14);
   }
   50% {
-    box-shadow: 0 0 0 5px rgba(217, 242, 107, 0.05);
+    box-shadow: 0 0 0 5px rgba(201, 184, 255, 0.05);
   }
 }
 
@@ -113,7 +113,7 @@
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 900px) {
   .today-grid,
   .training-grid {
     grid-template-columns: 1fr;
@@ -335,3 +335,4 @@
     right: 58px;
   }
 }
+

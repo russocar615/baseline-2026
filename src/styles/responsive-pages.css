@@ -10,7 +10,7 @@
   }
 }
 
-@media (max-width: 1120px) {
+@media (max-width: 900px) {
   .planner-grid {
     grid-template-columns: 1fr;
   }
@@ -204,3 +204,4 @@
     display: none;
   }
 }
+
