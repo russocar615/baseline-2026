@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Activity, CalendarDays, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium } from 'lucide-react';
+import { Activity, CalendarDays, Check, ClipboardCopy, Download, FileText, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium, X } from 'lucide-react';
 import Food from './pages/Food';
 import Planner from './pages/Planner';
 import Routes from './pages/Routes';
@@ -9,6 +9,9 @@ import { Segmented } from './components/ui';
 import {
   CALORIE_GOAL,
   DEFAULT_FOOD_DAY,
+  DEFAULT_GROCERIES,
+  DEFAULT_LOG,
+  DEFAULT_TASKS,
   PROTEIN_GOAL,
   RUNS,
   dayTotals,
@@ -18,11 +21,15 @@ import {
   parseGpxToRun,
   runStats,
   toISODate,
+  type DailyLog,
   type FoodDay,
+  type GroceryItem,
   type PageId,
   type Run,
+  type Task,
   type Unit,
 } from './data';
+import { buildBriefing } from './briefing';
 import { useLocalStorage } from './hooks';
 
 const NAV_ITEMS = [
@@ -34,6 +41,15 @@ const NAV_ITEMS = [
 ];
 
 const PAGES: PageId[] = ['today', 'training', 'routes', 'planner', 'food'];
+
+function readStored<T>(key: string, fallback: T): T {
+  try {
+    const raw = window.localStorage.getItem(key);
+    return raw ? (JSON.parse(raw) as T) : fallback;
+  } catch {
+    return fallback;
+  }
+}
 
 function pageFromHash(): PageId {
   const hash = window.location.hash.replace('#', '') as PageId;
@@ -64,6 +80,9 @@ export default function App() {
   const [gpxRun, setGpxRun] = useLocalStorage<Run | null>('baseline.gpx.v1', null);
   const [selectedRunId, setSelectedRunId] = useState(RUNS[0].id);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [briefingOpen, setBriefingOpen] = useState(false);
+  const [briefing, setBriefing] = useState('');
+  const [copied, setCopied] = useState(false);
   const [immersive, setImmersive] = useState(false);
   const [resetKey, setResetKey] = useState(0);
   const [food, setFood] = useLocalStorage<FoodDay>('baseline.food.v1', DEFAULT_FOOD_DAY);
@@ -88,13 +107,16 @@ export default function App() {
   }, [page]);
 
   useEffect(() => {
-    if (!profileOpen) return undefined;
+    if (!profileOpen && !briefingOpen) return undefined;
     const onKey = (event: KeyboardEvent) => {
-      if (event.key === 'Escape') setProfileOpen(false);
+      if (event.key === 'Escape') {
+        setProfileOpen(false);
+        setBriefingOpen(false);
+      }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
-  }, [profileOpen]);
+  }, [profileOpen, briefingOpen]);
 
   useEffect(() => {
     const onFullScreenChange = () => {
@@ -270,6 +292,7 @@ export default function App() {
     const next = !immersive;
     setImmersive(next);
     setProfileOpen(false);
+    setBriefingOpen(false);
     try {
       if (next) {
         if (root.requestFullscreen) root.requestFullscreen().catch(() => undefined);
@@ -282,6 +305,63 @@ export default function App() {
     } catch {
       /* full screen is not ready on this browser; the layout still goes immersive */
     }
+  };
+
+  const openBriefing = () => {
+    setProfileOpen(false);
+    if (briefingOpen) {
+      setBriefingOpen(false);
+      return;
+    }
+    setBriefing(
+      buildBriefing({
+        name,
+        unit,
+        now: new Date(),
+        food,
+        log: readStored<DailyLog>('baseline.log.v1', DEFAULT_LOG),
+        gpxRun,
+        overrides: calOverrides,
+        tasks: readStored<Task[]>('baseline.plan.v1', DEFAULT_TASKS),
+        checkins: readStored<string[]>('baseline.checkins.v1', []),
+        groceries: readStored<GroceryItem[]>('baseline.groceries.v1', DEFAULT_GROCERIES),
+      }),
+    );
+    setCopied(false);
+    setBriefingOpen(true);
+  };
+
+  const copyBriefing = async () => {
+    try {
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(briefing);
+      } else {
+        const area = document.createElement('textarea');
+        area.value = briefing;
+        area.style.position = 'fixed';
+        area.style.opacity = '0';
+        document.body.appendChild(area);
+        area.select();
+        document.execCommand('copy');
+        document.body.removeChild(area);
+      }
+      setCopied(true);
+      window.setTimeout(() => setCopied(false), 2000);
+    } catch {
+      setCopied(false);
+    }
+  };
+
+  const downloadBriefing = () => {
+    const blob = new Blob([briefing], { type: 'text/markdown;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `baseline-briefing-${toISODate(new Date())}.md`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    window.setTimeout(() => URL.revokeObjectURL(url), 1000);
   };
 
   const resetDemo = () => {
@@ -339,6 +419,59 @@ export default function App() {
             <i className="status-dot" />
             {year} · Sample data
           </span>
+          <div className="briefing-wrap">
+            <button
+              type="button"
+              className="briefing-btn"
+              aria-label="Export morning briefing for an AI"
+              aria-expanded={briefingOpen}
+              title="Export morning briefing for an AI"
+              onClick={openBriefing}
+            >
+              <FileText size={15} strokeWidth={2.2} />
+            </button>
+            {briefingOpen && (
+              <>
+                <button
+                  type="button"
+                  className="profile-backdrop"
+                  aria-label="Close briefing export"
+                  onClick={() => setBriefingOpen(false)}
+                />
+                <div className="briefing-popover" role="dialog" aria-label="Morning briefing export">
+                  <div className="briefing-head">
+                    <div>
+                      <p className="briefing-title">Morning briefing export</p>
+                      <p className="briefing-note">
+                        All results in one sheet. Copy it into any AI and ask for your morning briefing.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      className="briefing-close"
+                      aria-label="Close briefing export"
+                      onClick={() => setBriefingOpen(false)}
+                    >
+                      <X size={14} />
+                    </button>
+                  </div>
+                  <pre className="briefing-pre" tabIndex={0} aria-label="Briefing text">
+                    {briefing}
+                  </pre>
+                  <div className="briefing-actions">
+                    <button type="button" className="briefing-action is-primary" onClick={copyBriefing}>
+                      {copied ? <Check size={13} strokeWidth={3} /> : <ClipboardCopy size={13} />}
+                      {copied ? 'Copied' : 'Copy for AI'}
+                    </button>
+                    <button type="button" className="briefing-action" onClick={downloadBriefing}>
+                      <Download size={13} />
+                      Download .md
+                    </button>
+                  </div>
+                </div>
+              </>
+            )}
+          </div>
           <button
             type="button"
             className="fullscreen-btn"
@@ -365,7 +498,10 @@ export default function App() {
               className="avatar-btn"
               aria-label="Open profile and settings"
               aria-expanded={profileOpen}
-              onClick={() => setProfileOpen((open) => !open)}
+              onClick={() => {
+                setBriefingOpen(false);
+                setProfileOpen((open) => !open);
+              }}
             >
               <span className="avatar">{initials}</span>
             </button>
