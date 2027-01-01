@@ -1,4 +1,5 @@
 import { Coffee, Droplet, Drumstick, Minus, MoonStar, Plus, RotateCcw, ThermometerSun, Zap } from 'lucide-react';
+import FillGauge from '../components/FillGauge';
 import { Ring } from '../components/ui';
 import { smoothPath, type Point } from '../chartUtils';
 import { useLocalStorage } from '../hooks';
@@ -18,68 +19,6 @@ import {
   type Drink,
   type FoodDay,
 } from '../data';
-
-/* ------------------------------ Illustrations ----------------------------- */
-
-function WaterGlass({ pct }: { pct: number }) {
-  const fill = Math.max(0, Math.min(1, pct));
-  const surface = 86 - fill * 74;
-  const glass = 'M11 8 H53 L47.5 82 Q47 87 42 87 H22 Q17 87 16.5 82 Z';
-  return (
-    <svg viewBox="0 0 64 92" aria-hidden="true">
-      <defs>
-        <clipPath id="water-glass-clip">
-          <path d={glass} />
-        </clipPath>
-        <linearGradient id="water-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8DF9DD" />
-          <stop offset="100%" stopColor="#8A877D" />
-        </linearGradient>
-      </defs>
-      <path d={glass} fill="rgba(36, 36, 34, 0.035)" stroke="rgba(36, 36, 34, 0.32)" strokeWidth="2" strokeLinejoin="round" />
-      {fill > 0.01 && (
-        <g clipPath="url(#water-glass-clip)">
-          <rect x="6" y={surface} width="52" height={Math.max(0, 90 - surface)} fill="url(#water-fill)" />
-          <ellipse cx="32" cy={surface} rx="19" ry="2.6" fill="rgba(236, 232, 248, 0.55)" />
-          <circle cx="24" cy={surface + 14} r="1.6" fill="rgba(255,255,255,0.45)" />
-          <circle cx="38" cy={surface + 24} r="1.2" fill="rgba(255,255,255,0.35)" />
-          <circle cx="30" cy={surface + 34} r="1.4" fill="rgba(255,255,255,0.3)" />
-        </g>
-      )}
-      <path d="M17 15 L20 74" stroke="rgba(255,255,255,0.22)" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
-
-function ProteinShaker({ pct }: { pct: number }) {
-  const fill = Math.max(0, Math.min(1, pct));
-  const surface = 84 - fill * 60;
-  const cup = 'M15 24 H49 L46.5 82 Q46 87 41 87 H23 Q18 87 17.5 82 Z';
-  return (
-    <svg viewBox="0 0 64 92" aria-hidden="true">
-      <defs>
-        <clipPath id="shaker-clip">
-          <path d={cup} />
-        </clipPath>
-        <linearGradient id="shaker-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8DF9DD" />
-          <stop offset="100%" stopColor="#1F9E80" />
-        </linearGradient>
-      </defs>
-      <path d={cup} fill="rgba(36, 36, 34, 0.035)" stroke="rgba(36, 36, 34, 0.32)" strokeWidth="2" strokeLinejoin="round" />
-      {fill > 0.01 && (
-        <g clipPath="url(#shaker-clip)">
-          <rect x="10" y={surface} width="44" height={Math.max(0, 92 - surface)} fill="url(#shaker-fill)" />
-          <ellipse cx="32" cy={surface} rx="16" ry="2.4" fill="rgba(36, 36, 34, 0.55)" />
-        </g>
-      )}
-      <rect x="12" y="9" width="40" height="11" rx="5" fill="#48F5C4" />
-      <rect x="26" y="3" width="12" height="8" rx="4" fill="#F5F1E8" />
-      <path d="M17 18 H47" stroke="rgba(10,19,16,0.35)" strokeWidth="2" strokeLinecap="round" />
-      <path d="M20 30 L22 74" stroke="rgba(255,255,255,0.2)" strokeWidth="2.2" strokeLinecap="round" />
-    </svg>
-  );
-}
 
 /* ------------------------------ Caffeine chart ---------------------------- */
 
@@ -245,7 +184,7 @@ export default function LogSection() {
           </div>
           <div className="log-body">
             <div className="log-figure">
-              <WaterGlass pct={totalWater / WATER_GOAL} />
+              <FillGauge kind="glass" pct={totalWater / WATER_GOAL} over={totalWater > WATER_GOAL} />
             </div>
             <div className="log-metric">
               <div className="log-big">
@@ -296,7 +235,7 @@ export default function LogSection() {
           </div>
           <div className="log-body">
             <div className="log-figure">
-              <ProteinShaker pct={totalProtein / PROTEIN_GOAL} />
+              <FillGauge kind="shaker" pct={totalProtein / PROTEIN_GOAL} over={totalProtein > PROTEIN_GOAL} />
             </div>
             <div className="log-metric">
               <div className="log-big">
@@ -346,12 +285,17 @@ export default function LogSection() {
             </span>
           </div>
           <div className="caf-top">
-            <div>
-              <div className="caf-big">
-                {atBed}
-                <small> mg</small>
+            <div className="caf-lead">
+              <span className="caf-vessel" aria-hidden="true">
+                <FillGauge kind="mug" pct={totalMg / CAFFEINE_GOAL} over={overGoal} />
+              </span>
+              <div>
+                <div className="caf-big">
+                  {atBed}
+                  <small> mg</small>
+                </div>
+                <div className="caf-caption">left at bedtime</div>
               </div>
-              <div className="caf-caption">left at bedtime</div>
             </div>
             <div className="caf-today">
               <span>{totalMg} mg today</span>
