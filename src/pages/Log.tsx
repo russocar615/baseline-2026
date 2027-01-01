@@ -1,10 +1,11 @@
-import { useRef, useState, type Dispatch, type FormEvent, type SetStateAction } from 'react';
-import { ArrowUp, Coffee, Droplet, Drumstick, Minus, MoonStar, Plus, RotateCcw, ThermometerSun, Zap } from 'lucide-react';
+import { Coffee, Droplet, Drumstick, Minus, MoonStar, Plus, RotateCcw, ThermometerSun, Zap } from 'lucide-react';
 import { Ring } from '../components/ui';
 import { smoothPath, type Point } from '../chartUtils';
+import { useLocalStorage } from '../hooks';
 import {
   BEDTIME_HOUR,
   CAFFEINE_GOAL,
+  DEFAULT_LOG,
   PROTEIN_GOAL,
   WATER_GOAL,
   caffeineAtBedtime,
@@ -14,47 +15,6 @@ import {
   type DailyLog,
   type Drink,
 } from '../data';
-
-/* ------------------------------- Log parsing ------------------------------ */
-
-type ParsedLog = { water: number; protein: number; drinks: { label: string; mg: number }[] };
-
-const DRINK_DEFS: { words: string; label: string; mg: number }[] = [
-  { words: 'energy drinks?', label: 'Energy drink', mg: 160 },
-  { words: 'coffees?', label: 'Coffee', mg: 95 },
-  { words: 'espressos?', label: 'Espresso', mg: 60 },
-  { words: 'lattes?', label: 'Latte', mg: 75 },
-  { words: 'matchas?', label: 'Matcha', mg: 60 },
-  { words: 'green teas?|teas?', label: 'Tea', mg: 40 },
-  { words: 'colas?|sodas?|cokes?', label: 'Cola', mg: 35 },
-];
-
-function drinkCount(text: string, words: string): number {
-  const withNumber = new RegExp(`(\\d+)\\s*(?:x\\s*)?(?:cups?\\s*(?:of\\s*)?)?(?:${words})\\b`);
-  const match = text.match(withNumber);
-  if (match) return Math.min(6, parseInt(match[1], 10));
-  return new RegExp(`\\b(?:${words})\\b`).test(text) ? 1 : 0;
-}
-
-function parseLog(text: string): ParsedLog {
-  const t = text.toLowerCase();
-  const parsed: ParsedLog = { water: 0, protein: 0, drinks: [] };
-
-  const oz = t.match(/(\d+(?:\.\d+)?)\s*(?:fl\.?\s*)?(?:oz|ounces?)\b/);
-  if (oz) parsed.water += Math.round(parseFloat(oz[1]));
-  const litres = t.match(/(\d+(?:\.\d+)?)\s*(?:l|litres?|liters?)\b/);
-  if (litres) parsed.water += Math.round(parseFloat(litres[1]) * 33.814);
-
-  const grams = t.match(/(\d+(?:\.\d+)?)\s*(?:g|grams?)\b/);
-  if (grams) parsed.protein += Math.round(parseFloat(grams[1]));
-
-  DRINK_DEFS.forEach((def) => {
-    const count = drinkCount(t, def.words);
-    for (let i = 0; i < count; i += 1) parsed.drinks.push({ label: def.label, mg: def.mg });
-  });
-
-  return parsed;
-}
 
 /* ------------------------------ Illustrations ----------------------------- */
 
@@ -69,15 +29,15 @@ function WaterGlass({ pct }: { pct: number }) {
           <path d={glass} />
         </clipPath>
         <linearGradient id="water-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#8FEDD4" />
-          <stop offset="100%" stopColor="#4DB8A0" />
+          <stop offset="0%" stopColor="#C2BDD2" />
+          <stop offset="100%" stopColor="#7D7891" />
         </linearGradient>
       </defs>
-      <path d={glass} fill="rgba(244,241,230,0.035)" stroke="rgba(234,243,228,0.32)" strokeWidth="2" strokeLinejoin="round" />
+      <path d={glass} fill="rgba(243, 241, 248, 0.035)" stroke="rgba(236, 232, 246, 0.32)" strokeWidth="2" strokeLinejoin="round" />
       {fill > 0.01 && (
         <g clipPath="url(#water-glass-clip)">
           <rect x="6" y={surface} width="52" height={Math.max(0, 90 - surface)} fill="url(#water-fill)" />
-          <ellipse cx="32" cy={surface} rx="19" ry="2.6" fill="rgba(223,255,246,0.55)" />
+          <ellipse cx="32" cy={surface} rx="19" ry="2.6" fill="rgba(236, 232, 248, 0.55)" />
           <circle cx="24" cy={surface + 14} r="1.6" fill="rgba(255,255,255,0.45)" />
           <circle cx="38" cy={surface + 24} r="1.2" fill="rgba(255,255,255,0.35)" />
           <circle cx="30" cy={surface + 34} r="1.4" fill="rgba(255,255,255,0.3)" />
@@ -99,19 +59,19 @@ function ProteinShaker({ pct }: { pct: number }) {
           <path d={cup} />
         </clipPath>
         <linearGradient id="shaker-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFD9A3" />
-          <stop offset="100%" stopColor="#E9A96B" />
+          <stop offset="0%" stopColor="#D8D2E8" />
+          <stop offset="100%" stopColor="#A9A3BC" />
         </linearGradient>
       </defs>
-      <path d={cup} fill="rgba(244,241,230,0.035)" stroke="rgba(234,243,228,0.32)" strokeWidth="2" strokeLinejoin="round" />
+      <path d={cup} fill="rgba(243, 241, 248, 0.035)" stroke="rgba(236, 232, 246, 0.32)" strokeWidth="2" strokeLinejoin="round" />
       {fill > 0.01 && (
         <g clipPath="url(#shaker-clip)">
           <rect x="10" y={surface} width="44" height={Math.max(0, 92 - surface)} fill="url(#shaker-fill)" />
-          <ellipse cx="32" cy={surface} rx="16" ry="2.4" fill="rgba(255,240,220,0.55)" />
+          <ellipse cx="32" cy={surface} rx="16" ry="2.4" fill="rgba(240, 237, 248, 0.55)" />
         </g>
       )}
-      <rect x="12" y="9" width="40" height="11" rx="5" fill="#C3B6FF" />
-      <rect x="26" y="3" width="12" height="8" rx="4" fill="#DCD3FF" />
+      <rect x="12" y="9" width="40" height="11" rx="5" fill="#E0D7FF" />
+      <rect x="26" y="3" width="12" height="8" rx="4" fill="#F1ECFF" />
       <path d="M17 18 H47" stroke="rgba(10,19,16,0.35)" strokeWidth="2" strokeLinecap="round" />
       <path d="M20 30 L22 74" stroke="rgba(255,255,255,0.2)" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
@@ -154,13 +114,13 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
       <svg viewBox={`0 0 ${CAF_W} ${CAF_H}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="caf-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#F6C76C" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#F6C76C" stopOpacity="0" />
+            <stop offset="0%" stopColor="#D6CFEB" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#D6CFEB" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="caf-line" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#6FE3C1" />
-            <stop offset="55%" stopColor="#F6C76C" />
-            <stop offset="100%" stopColor="#FFA183" />
+            <stop offset="0%" stopColor="#A9A5BB" />
+            <stop offset="55%" stopColor="#D6CFEB" />
+            <stop offset="100%" stopColor="#C9B8FF" />
           </linearGradient>
         </defs>
         <line
@@ -168,7 +128,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
           x2={CAF_W - 6}
           y1={yPx(maxY * 0.5)}
           y2={yPx(maxY * 0.5)}
-          stroke="rgba(244,241,230,0.07)"
+          stroke="rgba(243, 241, 248, 0.07)"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -177,7 +137,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
           x2={CAF_W - 6}
           y1={yPx(0)}
           y2={yPx(0)}
-          stroke="rgba(244,241,230,0.09)"
+          stroke="rgba(243, 241, 248, 0.09)"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -196,7 +156,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
           x2={xPx(BEDTIME_HOUR)}
           y1="4"
           y2={CAF_H}
-          stroke="rgba(195,182,255,0.5)"
+          stroke="rgba(224, 215, 255, 0.5)"
           strokeWidth="1.2"
           strokeDasharray="4 4"
           vectorEffect="non-scaling-stroke"
@@ -207,7 +167,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
             x2={xPx(nowHour)}
             y1="4"
             y2={CAF_H}
-            stroke="rgba(244,241,230,0.22)"
+            stroke="rgba(243, 241, 248, 0.22)"
             strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
@@ -226,20 +186,10 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
   );
 }
 
-/* --------------------------------- Page ---------------------------------- */
+/* ------------------------------ Log section ------------------------------- */
 
-const LOG_SUGGESTIONS = ['2 coffees, 30 g protein and 16 oz water', '16 oz water', '30 g protein', '1 espresso'];
-
-export default function LogPage({
-  log,
-  setLog,
-}: {
-  log: DailyLog;
-  setLog: Dispatch<SetStateAction<DailyLog>>;
-}) {
-  const [text, setText] = useState('');
-  const [feedback, setFeedback] = useState('');
-  const inputRef = useRef<HTMLInputElement>(null);
+export default function LogSection() {
+  const [log, setLog] = useLocalStorage<DailyLog>('baseline.log.v1', DEFAULT_LOG);
 
   const goals = dailyGoalsDone(log);
   const waterPct = Math.round((log.water / WATER_GOAL) * 100);
@@ -265,109 +215,13 @@ export default function LogPage({
       ...prev,
       drinks: [...prev.drinks, { id: `drink-${Date.now()}-${prev.drinks.length}`, label, mg, hour }],
     }));
-    setFeedback(`Logged ${label.toLowerCase()} · +${mg} mg caffeine.`);
   };
   const clearDrinks = () => {
     setLog((prev) => ({ ...prev, drinks: [] }));
-    setFeedback('Caffeine log cleared for today.');
-  };
-
-  const submit = (event: FormEvent) => {
-    event.preventDefault();
-    const trimmed = text.trim();
-    if (!trimmed) {
-      setFeedback('Add something first. Try “16 oz water, 30 g protein, 1 coffee”.');
-      inputRef.current?.focus();
-      return;
-    }
-    const parsed = parseLog(trimmed);
-    const parts: string[] = [];
-    if (parsed.water > 0) parts.push(`+${parsed.water} oz water`);
-    if (parsed.protein > 0) parts.push(`+${parsed.protein} g protein`);
-    const drinksByLabel = new Map<string, { count: number; mg: number }>();
-    parsed.drinks.forEach((drink) => {
-      const prev = drinksByLabel.get(drink.label) ?? { count: 0, mg: 0 };
-      drinksByLabel.set(drink.label, { count: prev.count + 1, mg: prev.mg + drink.mg });
-    });
-    drinksByLabel.forEach((entry, label) => {
-      parts.push(`+${entry.mg} mg caffeine (${entry.count} ${label.toLowerCase()}${entry.count > 1 ? 's' : ''})`);
-    });
-    if (parts.length === 0) {
-      setFeedback('I could not find a number. Try “16 oz water, 30 g protein, 1 coffee”.');
-      inputRef.current?.focus();
-      return;
-    }
-    const d = new Date();
-    const hour = Math.min(23.9, Math.max(5, d.getHours() + d.getMinutes() / 60));
-    setLog((prev) => ({
-      ...prev,
-      water: Math.max(0, Math.min(240, prev.water + parsed.water)),
-      protein: Math.max(0, Math.min(400, prev.protein + parsed.protein)),
-      drinks: [
-        ...prev.drinks,
-        ...parsed.drinks.map((drink, i) => ({ ...drink, id: `drink-${Date.now()}-${i}`, hour })),
-      ],
-    }));
-    setFeedback(`Logged ${parts.join(' · ')}.`);
-    setText('');
   };
 
   return (
-    <div className="page log-grid">
-      <section className="card log-anything" aria-label="Log food and drink">
-        <form className="log-anything-form" onSubmit={submit}>
-          <span className="log-anything-icon" aria-hidden="true">
-            <Plus size={15} strokeWidth={2.4} />
-          </span>
-          <div className="log-anything-copy">
-            <label className="log-anything-title" htmlFor="log-anything-input">
-              Log anything
-            </label>
-            <input
-              id="log-anything-input"
-              ref={inputRef}
-              type="text"
-              value={text}
-              onChange={(event) => {
-                setText(event.target.value);
-                if (feedback) setFeedback('');
-              }}
-              placeholder="Type it how you would say it — “16 oz water, 30 g protein, 1 coffee”."
-              autoComplete="off"
-            />
-          </div>
-          <button type="submit" className="log-anything-btn">
-            <ArrowUp size={14} strokeWidth={2.6} />
-            Log it
-          </button>
-        </form>
-        <div className="log-anything-foot">
-          {feedback ? (
-            <p className="log-feedback" aria-live="polite">
-              {feedback}
-            </p>
-          ) : (
-            <div className="log-chips">
-              <span className="log-chips-label">Try</span>
-              {LOG_SUGGESTIONS.map((suggestion) => (
-                <button
-                  type="button"
-                  className="log-chip"
-                  key={suggestion}
-                  onClick={() => {
-                    setText(suggestion);
-                    setFeedback('');
-                    inputRef.current?.focus();
-                  }}
-                >
-                  {suggestion}
-                </button>
-              ))}
-            </div>
-          )}
-        </div>
-      </section>
-
+    <div className="log-grid">
       <div className="log-row log-row-1">
         <section className="card log-card water-card" aria-label="Water">
           <div className="card-head">
@@ -567,7 +421,7 @@ export default function LogPage({
             <span className="badge badge-lilac">96% of need</span>
           </div>
           <div className="log-body">
-            <Ring value={96} size={116} stroke={9} from="#C3B6FF" to="#6FE3C1" glow>
+            <Ring value={96} size={116} stroke={9} from="#E0D7FF" to="#A9A5BB" glow>
               <span className="sleep-ring-time">7h 40m</span>
               <span className="sleep-ring-sub">last night</span>
             </Ring>
@@ -629,7 +483,7 @@ export default function LogPage({
             <span className="soft-pill">{goals.count} of 3 goals</span>
           </div>
           <div className="energy-body">
-            <Ring value={energyScore * 20} size={92} stroke={8} from="#D9F26B" to="#6FE3C1" glow>
+            <Ring value={energyScore * 20} size={92} stroke={8} from="#C9B8FF" to="#A9A5BB" glow>
               <span className="energy-ring-num">
                 {energyScore}
                 <small>/5</small>
