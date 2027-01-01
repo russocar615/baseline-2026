@@ -6,7 +6,6 @@ import {
   EFFECT_BARS,
   HRV_BAND,
   HRV_RANGES,
-  READINESS_PILLARS,
   SLEEP_TODAY,
   SLEEP_WEEK,
   STEPS,
@@ -14,7 +13,10 @@ import {
   formatHoursMinutes,
   type HrvRange,
   type Task,
+  type Vital,
 } from '../data';
+import type { GarminData } from '../garmin';
+import { computeReadiness, defaultReadiness, type ReadinessInfo } from '../highlights';
 import { smoothPath, type Point } from '../chartUtils';
 import { Ring, Segmented } from '../components/ui';
 import { useLocalStorage } from '../hooks';
@@ -23,18 +25,57 @@ const TODAY_SHORT = new Date().toLocaleDateString('en-US', { weekday: 'short', m
 
 /* --------------------------------- Vitals -------------------------------- */
 
-function VitalsCard() {
+function vitalsFor(garmin: GarminData | null): Vital[] {
+  if (!garmin) return VITALS;
+  return VITALS.map((vital) => {
+    if (vital.id === 'hrv' && garmin.hrv !== undefined) {
+      return {
+        ...vital,
+        value: String(Math.round(garmin.hrv)),
+        pct: Math.max(4, Math.min(96, Math.round((garmin.hrv / 100) * 100))),
+        status: garmin.hrv >= HRV_BAND.low ? 'In range' : 'Below typical',
+      };
+    }
+    if (vital.id === 'rhr' && garmin.restingHr !== undefined) {
+      return {
+        ...vital,
+        value: String(Math.round(garmin.restingHr)),
+        pct: Math.max(4, Math.min(96, Math.round(((90 - garmin.restingHr) / 60) * 100))),
+        status: garmin.restingHr <= 55 ? 'In range' : 'Above usual',
+      };
+    }
+    if (vital.id === 'breathing' && garmin.breathing !== undefined) {
+      return { ...vital, value: garmin.breathing.toFixed(1), pct: Math.max(4, Math.min(96, Math.round((garmin.breathing / 22) * 100))) };
+    }
+    if (vital.id === 'oxygen' && garmin.oxygen !== undefined) {
+      return {
+        ...vital,
+        value: garmin.oxygen.toFixed(1),
+        pct: Math.max(4, Math.min(96, Math.round(garmin.oxygen))),
+        status: garmin.oxygen >= 95 ? 'In range' : 'Low',
+      };
+    }
+    if (vital.id === 'vo2' && garmin.vo2 !== undefined) {
+      return { ...vital, value: garmin.vo2.toFixed(1), pct: Math.max(4, Math.min(96, Math.round((garmin.vo2 / 70) * 100))) };
+    }
+    return vital;
+  });
+}
+
+function VitalsCard({ garmin }: { garmin: GarminData | null }) {
+  const vitals = vitalsFor(garmin);
+  const watch = vitals.filter((vital) => !/in range|above/i.test(vital.status)).length;
   return (
     <section className="card vitals-card" aria-label="Vitals">
       <div className="card-head">
         <h2>Vitals</h2>
-        <span className="badge badge-mint">
+        <span className={`badge ${watch === 0 ? 'badge-mint' : 'badge-peach'}`}>
           <span className="badge-dot" />
-          All in range
+          {watch === 0 ? 'All in range' : `${watch} to watch`}
         </span>
       </div>
       <div className="vitals-list">
-        {VITALS.map((vital) => (
+        {vitals.map((vital) => (
           <div className={`vital accent-${vital.accent}`} key={vital.id}>
             <div className="vital-top">
               <span className="vital-label">{vital.label}</span>
@@ -58,9 +99,12 @@ function VitalsCard() {
   );
 }
 
-function StepsCard() {
-  const pct = Math.round((STEPS.today / STEPS.goal) * 100);
-  const max = Math.max(...STEPS.week.map((d) => d.value));
+function StepsCard({ garmin }: { garmin: GarminData | null }) {
+  const today = garmin?.steps ?? STEPS.today;
+  const goal = garmin?.stepsGoal ?? STEPS.goal;
+  const week = STEPS.week.map((day) => (day.today ? { ...day, value: today } : day));
+  const pct = Math.round((today / Math.max(1, goal)) * 100);
+  const max = Math.max(...week.map((d) => d.value));
   return (
     <section className="card steps-card" aria-label="Steps today">
       <div className="steps-top">
@@ -69,12 +113,12 @@ function StepsCard() {
             <Footprints size={13} />
             Steps today
           </div>
-          <div className="steps-number">{STEPS.today.toLocaleString('en-US')}</div>
+          <div className="steps-number">{today.toLocaleString('en-US')}</div>
           <div className="steps-sub">
-            <span className="steps-pct">{pct}%</span> of {STEPS.goal.toLocaleString('en-US')} goal
+            <span className="steps-pct">{pct}%</span> of {goal.toLocaleString('en-US')} goal
           </div>
         </div>
-        <Ring value={pct} size={78} stroke={7} from="#c9b8ff" to="#b9b1d6" glow>
+        <Ring value={pct} size={78} stroke={7} from="#48f5c4" to="#1f9e80" glow>
           <span className="steps-ring-num">
             {pct}
             <small>%</small>
@@ -82,7 +126,7 @@ function StepsCard() {
         </Ring>
       </div>
       <div className="steps-week" aria-hidden="true">
-        {STEPS.week.map((day, i) => (
+        {week.map((day, i) => (
           <div className="step-day" key={`${day.day}-${i}`}>
             <div className="step-bar-track">
               <div
@@ -350,12 +394,16 @@ const HRV_PX = 8;
 const HRV_MIN = 50;
 const HRV_MAX = 96;
 
-function HrvCard() {
+function HrvCard({ garmin }: { garmin: GarminData | null }) {
   const [range, setRange] = useState<HrvRange>('1M');
   const [hover, setHover] = useState<number | null>(null);
   const uid = useId().replace(/[^a-zA-Z0-9]/g, '');
   const series = HRV_RANGES[range];
-  const { values, labels } = series;
+  const labels = series.labels;
+  const values =
+    garmin?.hrv !== undefined
+      ? [...series.values.slice(0, -1), Math.round(garmin.hrv * 10) / 10]
+      : series.values;
   const n = values.length;
 
   const yFor = (value: number) =>
@@ -390,7 +438,9 @@ function HrvCard() {
           <div className="hrv-value">
             <span className="hrv-number">{latest}</span>
             <small>ms</small>
-            <span className="badge badge-lime">Optimal</span>
+            <span className={`badge ${latest >= HRV_BAND.low ? 'badge-lime' : 'badge-peach'}`}>
+              {latest >= HRV_BAND.low ? 'Optimal' : 'Below typical'}
+            </span>
             <span className="hrv-typical">Typical {HRV_BAND.low}–{HRV_BAND.high} ms</span>
           </div>
         </div>
@@ -423,14 +473,14 @@ function HrvCard() {
         <svg viewBox={`0 0 ${HRV_W} ${HRV_H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={`hrv-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c9b8ff" stopOpacity="0.26" />
-              <stop offset="70%" stopColor="#c9b8ff" stopOpacity="0.04" />
-              <stop offset="100%" stopColor="#c9b8ff" stopOpacity="0" />
+              <stop offset="0%" stopColor="#48f5c4" stopOpacity="0.26" />
+              <stop offset="70%" stopColor="#48f5c4" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#48f5c4" stopOpacity="0" />
             </linearGradient>
             <linearGradient id={`hrv-line-${uid}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#a9a5bb" />
-              <stop offset="55%" stopColor="#d5ccff" />
-              <stop offset="100%" stopColor="#c9b8ff" />
+              <stop offset="0%" stopColor="#1f9e80" />
+              <stop offset="55%" stopColor="#48f5c4" />
+              <stop offset="100%" stopColor="#48f5c4" />
             </linearGradient>
           </defs>
           {[60, 75, 90].map((tick) => (
@@ -440,7 +490,7 @@ function HrvCard() {
               x2={HRV_W - HRV_PX}
               y1={yFor(tick)}
               y2={yFor(tick)}
-              stroke="rgba(243, 241, 248,0.07)"
+              stroke="rgba(36, 36, 34,0.07)"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
@@ -450,7 +500,7 @@ function HrvCard() {
             y={bandTop}
             width={HRV_W - HRV_PX * 2}
             height={bandBottom - bandTop}
-            fill="rgba(201, 184, 255,0.055)"
+            fill="rgba(72, 245, 196,0.055)"
           />
           <path d={area} fill={`url(#hrv-area-${uid})`} />
           <path
@@ -493,31 +543,37 @@ function HrvCard() {
 
 /* ------------------------------- Readiness ------------------------------- */
 
-function ReadinessCard() {
+function ReadinessCard({ info, synced }: { info: ReadinessInfo; synced: boolean }) {
+  const pillars = [
+    { label: 'HRV', value: info.hrv, accent: 'lime' },
+    { label: 'Sleep', value: info.sleepPct, accent: 'lilac' },
+    { label: 'Deep', value: info.deepPct, accent: 'gold' },
+    { label: 'Steps', value: info.stepsPct, accent: 'mint' },
+  ];
   return (
     <section className="card readiness-card" aria-label="Readiness">
       <div className="card-head">
         <h2>Readiness</h2>
-        <span className="soft-pill">Today</span>
+        <span className="soft-pill">{synced ? 'Garmin · today' : 'Today'}</span>
       </div>
       <div className="readiness-main">
-        <Ring value={86} size={156} stroke={11} from="#c9b8ff" to="#a9a5bb" track="rgba(201, 184, 255,0.09)" glow>
-          <span className="readiness-score">86</span>
+        <Ring value={info.score} size={156} stroke={11} from="#48f5c4" to="#1f9e80" track="rgba(36, 36, 36,0.10)" glow>
+          <span className="readiness-score">{info.score}</span>
           <span className="readiness-of">of 100</span>
         </Ring>
         <div className="readiness-copy">
           <div className="card-kicker">Your signal</div>
-          <div className="readiness-status">Primed to push</div>
-          <p>HRV and sleep are both trending up. A harder session fits today.</p>
+          <div className="readiness-status">{info.label}</div>
+          <p>{info.copy}</p>
         </div>
       </div>
       <div className="pillars">
-        {READINESS_PILLARS.map((pillar) => (
+        {pillars.map((pillar) => (
           <div className={`pillar accent-${pillar.accent}`} key={pillar.label}>
             <span className="pillar-value">{pillar.value}</span>
             <span className="pillar-label">{pillar.label}</span>
             <div className="pillar-track" aria-hidden="true">
-              <div className="pillar-fill" style={{ width: `${pillar.value}%` }} />
+              <div className="pillar-fill" style={{ width: `${Math.min(100, pillar.value)}%` }} />
             </div>
           </div>
         ))}
@@ -530,8 +586,18 @@ function ReadinessCard() {
 
 const SLEEP_MAX = 510; // 8.5 hours
 
-function SleepCard() {
-  const todayMinutes = SLEEP_TODAY.deep + SLEEP_TODAY.rem + SLEEP_TODAY.light;
+function SleepCard({ garmin }: { garmin: GarminData | null }) {
+  const deep = garmin?.deepMinutes ?? SLEEP_TODAY.deep;
+  const rem = garmin?.remMinutes ?? SLEEP_TODAY.rem;
+  const total = garmin?.sleepMinutes ?? deep + rem + SLEEP_TODAY.light;
+  const light = Math.max(0, total - deep - rem);
+  const todayMinutes = total;
+  const pct = Math.round((total / 480) * 100);
+  const weekTotals = SLEEP_WEEK.map((night) => night.deep + night.rem + night.light);
+  const average = weekTotals.reduce((sum, v) => sum + v, 0) / weekTotals.length;
+  const diff = Math.round(total - average);
+  const h = Math.floor(total / 60);
+  const m = total % 60;
   return (
     <section className="card sleep-card" aria-label="Sleep">
       <div className="card-head">
@@ -541,13 +607,15 @@ function SleepCard() {
           </span>
           <h2>Sleep</h2>
         </div>
-        <span className="badge badge-lilac">94% of need</span>
+        <span className={`badge ${pct >= 90 ? 'badge-lilac' : 'badge-peach'}`}>{pct}% of need</span>
       </div>
       <div className="sleep-main">
         <div className="sleep-big">
-          7<span>h</span> 32<span>m</span>
+          {h}<span>h</span> {String(m).padStart(2, '0')}<span>m</span>
         </div>
-        <p className="sleep-sub">22 min more than your 7-day average.</p>
+        <p className="sleep-sub">
+          {diff === 0 ? 'Right on your 7-day average.' : `${Math.abs(diff)} min ${diff > 0 ? 'more' : 'less'} than your 7-day average.`}
+        </p>
       </div>
       <div className="sleep-chart">
         <div className="sleep-goal" style={{ bottom: `${(480 / SLEEP_MAX) * 100}%` }} aria-hidden="true">
@@ -580,15 +648,15 @@ function SleepCard() {
       <div className="sleep-legend">
         <span className="legend-item">
           <i className="legend-swatch is-deep" />
-          Deep <b>{formatHoursMinutes(SLEEP_TODAY.deep)}</b>
+          Deep <b>{formatHoursMinutes(deep)}</b>
         </span>
         <span className="legend-item">
           <i className="legend-swatch is-rem" />
-          REM <b>{formatHoursMinutes(SLEEP_TODAY.rem)}</b>
+          REM <b>{formatHoursMinutes(rem)}</b>
         </span>
         <span className="legend-item">
           <i className="legend-swatch is-light" />
-          Light <b>{formatHoursMinutes(SLEEP_TODAY.light)}</b>
+          Light <b>{formatHoursMinutes(light)}</b>
         </span>
       </div>
       <span className="sr-only">Total sleep today: {formatHoursMinutes(todayMinutes)}.</span>
@@ -598,12 +666,49 @@ function SleepCard() {
 
 /* --------------------------------- Page ---------------------------------- */
 
-export default function Today() {
+export default function Today({ garmin }: { garmin?: GarminData | null }) {
+  const data = garmin ?? null;
+  const base = defaultReadiness();
+  const sleepTotal = data?.sleepMinutes ?? SLEEP_TODAY.deep + SLEEP_TODAY.rem + SLEEP_TODAY.light;
+  const deep = data?.deepMinutes ?? SLEEP_TODAY.deep;
+  const computed = computeReadiness({
+    hrv: data?.hrv ?? 77,
+    sleepMinutes: sleepTotal,
+    deepMinutes: deep,
+    steps: data?.steps ?? STEPS.today,
+    stepsGoal: data?.stepsGoal ?? STEPS.goal,
+  });
+  const readinessScore = data?.readiness !== undefined ? Math.round(data.readiness) : computed.score;
+  const readiness: ReadinessInfo =
+    data?.readiness !== undefined
+      ? {
+          ...computed,
+          score: readinessScore,
+          label:
+            readinessScore >= 85
+              ? 'Primed to push'
+              : readinessScore >= 70
+                ? 'Ready to train'
+                : readinessScore >= 50
+                  ? 'Keep it steady'
+                  : 'Rest and reset',
+          copy:
+            readinessScore >= 85
+              ? 'HRV and sleep are strong. A harder session fits today.'
+              : readinessScore >= 70
+                ? 'A solid base today. Train well and keep the easy miles easy.'
+                : readinessScore >= 50
+                  ? 'Some signals are low today. Keep the effort light.'
+                  : 'Recovery is low. Pick rest or easy movement today.',
+        }
+      : data
+        ? computed
+        : base;
   return (
     <div className="page today-grid">
       <div className="stack col-left">
-        <VitalsCard />
-        <StepsCard />
+        <VitalsCard garmin={data} />
+        <StepsCard garmin={data} />
       </div>
       <div className="stack col-center">
         <CheckInCard />
@@ -611,11 +716,11 @@ export default function Today() {
           <PlanCard />
           <EffectCard />
         </div>
-        <HrvCard />
+        <HrvCard garmin={data} />
       </div>
       <div className="stack col-right">
-        <ReadinessCard />
-        <SleepCard />
+        <ReadinessCard info={readiness} synced={Boolean(data)} />
+        <SleepCard garmin={data} />
       </div>
     </div>
   );
