@@ -348,7 +348,8 @@ const HRV_PT = 12;
 const HRV_PB = 10;
 const HRV_PX = 8;
 const HRV_MIN = 50;
-const HRV_MAX = 96 incremental;
+const HRV_MAX = 96
+;
 
 function HrvCard() {
   const [range, setRange] = useState<HrvRange>('1M');
