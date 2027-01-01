@@ -7,7 +7,7 @@ type BodyView = 'front' | 'back';
 function hotGlow(load: number): CSSProperties | undefined {
   if (load < 0.55) return undefined;
   return {
-    filter: `drop-shadow(0 0 ${Math.round(4 + load * 7)}px rgba(217, 242, 107, ${(0.2 + load * 0.35).toFixed(2)}))`,
+    filter: `drop-shadow(0 0 ${Math.round(4 + load * 7)}px rgba(201, 184, 255, ${(0.2 + load * 0.35).toFixed(2)}))`,
   };
 }
 
@@ -97,17 +97,17 @@ export default function BodyMap({
     >
       <defs>
         <linearGradient id="bodyGrad" gradientUnits="userSpaceOnUse" x1="0" y1="20" x2="0" y2="400">
-          <stop offset="0%" stopColor="#447361" />
-          <stop offset="52%" stopColor="#2C5345" />
+          <stop offset="0%" stopColor="#56516a" />
+          <stop offset="52%" stopColor="#34313f" />
           <stop offset="100%" stopColor="#1E3B31" />
         </linearGradient>
         <radialGradient id="pedestalGlow" cx="50%" cy="50%" r="50%">
-          <stop offset="0%" stopColor="#D9F26B" stopOpacity="0.26" />
-          <stop offset="100%" stopColor="#D9F26B" stopOpacity="0" />
+          <stop offset="0%" stopColor="#c9b8ff" stopOpacity="0.26" />
+          <stop offset="100%" stopColor="#c9b8ff" stopOpacity="0" />
         </radialGradient>
       </defs>
 
-      <g className="body-particles" fill="#D9F26B" aria-hidden="true">
+      <g className="body-particles" fill="#c9b8ff" aria-hidden="true">
         <circle className="spark s1" cx="42" cy="150" r="1.7" />
         <circle className="spark s2" cx="214" cy="122" r="1.4" />
         <circle className="spark s3" cx="52" cy="268" r="1.2" />
@@ -117,10 +117,10 @@ export default function BodyMap({
       </g>
 
       <g className="pedestal" aria-hidden="true">
-        <ellipse cx="130" cy="408" rx="90" ry="17" fill="rgba(217,242,107,0.04)" />
+        <ellipse cx="130" cy="408" rx="90" ry="17" fill="rgba(201, 184, 255,0.04)" />
         <ellipse cx="130" cy="406" rx="64" ry="11" fill="url(#pedestalGlow)" />
-        <ellipse cx="130" cy="408" rx="84" ry="14.5" fill="none" stroke="rgba(217,242,107,0.34)" strokeWidth="1.2" />
-        <ellipse cx="130" cy="408" rx="56" ry="9" fill="none" stroke="rgba(217,242,107,0.2)" strokeWidth="1" />
+        <ellipse cx="130" cy="408" rx="84" ry="14.5" fill="none" stroke="rgba(201, 184, 255,0.34)" strokeWidth="1.2" />
+        <ellipse cx="130" cy="408" rx="56" ry="9" fill="none" stroke="rgba(201, 184, 255,0.2)" strokeWidth="1" />
       </g>
 
       <g className="body-figure">
@@ -148,8 +148,8 @@ export default function BodyMap({
           fill="url(#bodyGrad)"
         />
         <rect x="119" y="57" width="22" height="27" rx="9" fill="url(#bodyGrad)" />
-        <ellipse cx="110.5" cy="41" rx="3.2" ry="6.5" fill="#3A6453" />
-        <ellipse cx="149.5" cy="41" rx="3.2" ry="6.5" fill="#3A6453" />
+        <ellipse cx="110.5" cy="41" rx="3.2" ry="6.5" fill="#46425a" />
+        <ellipse cx="149.5" cy="41" rx="3.2" ry="6.5" fill="#46425a" />
         <ellipse cx="130" cy="39" rx="19.5" ry="23.5" fill="url(#bodyGrad)" />
       </g>
 

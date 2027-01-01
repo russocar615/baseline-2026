@@ -36,9 +36,9 @@ export function Ring({
   value,
   size = 64,
   stroke = 7,
-  from = '#D9F26B',
+  from = '#c9b8ff',
   to = from,
-  track = 'rgba(244, 241, 230, 0.09)',
+  track = 'rgba(243, 241, 248, 0.09)',
   children,
   glow = false,
   className = '',
@@ -108,7 +108,7 @@ export function Donut({
   return (
     <div className="ring donut" style={{ width: size, height: size }}>
       <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} aria-hidden="true">
-        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(244, 241, 230, 0.07)" strokeWidth={stroke} />
+        <circle cx={size / 2} cy={size / 2} r={radius} fill="none" stroke="rgba(243, 241, 248, 0.07)" strokeWidth={stroke} />
         {segments.map((seg) => {
           const fraction = seg.value / 100;
           const dash = Math.max(fraction * circumference - gap, 0.5);
