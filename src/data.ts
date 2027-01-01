@@ -170,9 +170,9 @@ export const FITNESS_SERIES = {
 export const TRAINING_LOAD = [0.82, 0.91, 1.04, 0.88, 1.12, 0.96, 1.21, 1.07, 1.16, 0.99, 1.24, 1.1, 1.02, 1.08];
 
 export const EFFORT_MIX = [
-  { label: 'Easy', value: 56, color: '#6FE3C1' },
-  { label: 'Moderate', value: 26, color: '#F6C76C' },
-  { label: 'Hard', value: 18, color: '#FFA183' },
+  { label: 'Easy', value: 56, color: '#a9a5bb' },
+  { label: 'Moderate', value: 26, color: '#d6cfeb' },
+  { label: 'Hard', value: 18, color: '#b3adc6' },
 ];
 
 export const LOAD_CHECK = [0.74, 0.92, 0.66, 1.1, 0.84, 1.2, 0.42, 0.94, 1.02, 0.76, 1.28, 0.96, 1.42, 1.3];
@@ -741,3 +741,153 @@ export const DEFAULT_GROCERIES: GroceryItem[] = [
   { id: 'groc-potato', name: 'Sweet potatoes', aisle: 'Produce', done: false },
   { id: 'groc-almonds', name: 'Almonds', aisle: 'Pantry', done: false },
 ];
+
+/* ------------------------------- GPX import ------------------------------- */
+
+/**
+ * Turn a Garmin Connect GPX track into a Run for the Routes page.
+ * The map points keep the true shape of the track. Distance comes from the points.
+ * Time is used for the splits when the file has timestamps.
+ */
+export function parseGpxToRun(text: string): Run | null {
+  try {
+    const doc = new DOMParser().parseFromString(text, 'application/xml');
+    if (doc.querySelector('parsererror')) return null;
+    let nodes = Array.from(doc.querySelectorAll('trkpt'));
+    if (nodes.length < 2) nodes = Array.from(doc.querySelectorAll('rtept'));
+    if (nodes.length < 2) return null;
+
+    type GpxPoint = { lat: number; lon: number; ele: number | null; time: number | null };
+    const raw: GpxPoint[] = nodes
+      .map((node) => ({
+        lat: parseFloat(node.getAttribute('lat') ?? ''),
+        lon: parseFloat(node.getAttribute('lon') ?? ''),
+        ele: node.querySelector('ele') ? parseFloat(node.querySelector('ele')!.textContent ?? '') : null,
+        time: node.querySelector('time') ? Date.parse(node.querySelector('time')!.textContent ?? '') : null,
+      }))
+      .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
+    if (raw.length < 2) return null;
+
+    const maxPoints = 160;
+    const step = Math.max(1, Math.ceil(raw.length / maxPoints));
+    const reduced = raw.filter((_, i) => i % step === 0 || i === raw.length - 1);
+
+    const lats = raw.map((p) => p.lat);
+    const lons = raw.map((p) => p.lon);
+    const minLat = Math.min(...lats);
+    const maxLat = Math.max(...lats);
+    const minLon = Math.min(...lons);
+    const maxLon = Math.max(...lons);
+    const midLat = (((minLat + maxLat) / 2) * Math.PI) / 180;
+    const cosLat = Math.max(Math.cos(midLat), 0.05);
+    const xSpan = Math.max((maxLon - minLon) * cosLat, 1e-6);
+    const ySpan = Math.max(maxLat - minLat, 1e-6);
+    const k = Math.min(64 / xSpan, 36 / ySpan);
+    const points: [number, number][] = reduced.map((p) => [
+      5 + (p.lon - minLon) * cosLat * k,
+      5 + (maxLat - p.lat) * k,
+    ]);
+
+    const R = 6371000;
+    const rad = (deg: number) => (deg * Math.PI) / 180;
+    const haversine = (a: GpxPoint, b: GpxPoint) => {
+      const dLat = rad(b.lat - a.lat);
+      const dLon = rad(b.lon - a.lon);
+      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
+      return 2 * R * Math.asin(Math.sqrt(h));
+    };
+
+    let meters = 0;
+    const cum: number[] = [0];
+    const hasTime =
+      raw[0].time != null &&
+      raw[raw.length - 1].time != null &&
+      Number.isFinite(raw[0].time) &&
+      Number.isFinite(raw[raw.length - 1].time) &&
+      raw[raw.length - 1].time! > raw[0].time!;
+    const t0 = raw[0].time ?? 0;
+    const times: number[] = [];
+    raw.forEach((p, i) => {
+      if (i > 0) {
+        meters += haversine(raw[i - 1], p);
+        cum.push(meters);
+      }
+      times.push(hasTime ? ((p.time ?? t0) - t0) / 1000 : 0);
+    });
+
+    const totalMiles = meters / 1609.34;
+    if (!(totalMiles > 0.05)) return null;
+
+    const splits: Split[] = [];
+    if (hasTime) {
+      const totalSec = Math.max(1, times[times.length - 1]);
+      const timeAt = (m: number) => {
+        let lo = 0;
+        let hi = cum.length - 2;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          if (cum[mid] <= m) lo = mid;
+          else hi = mid - 1;
+        }
+        const span = cum[lo + 1] - cum[lo] || 1;
+        const f = (m - cum[lo]) / span;
+        return times[lo] + (times[lo + 1] - times[lo]) * f;
+      };
+      let prevMile = 0;
+      let prevTime = 0;
+      for (let mile = 1; mile < totalMiles; mile += 1) {
+        const t = timeAt(mile * 1609.34);
+        splits.push({ miles: 1, seconds: Math.max(1, Math.round(t - prevTime)) });
+        prevMile = mile;
+        prevTime = t;
+      }
+      const rest = totalMiles - prevMile;
+      if (rest > 0.02) {
+        splits.push({ miles: Math.round(rest * 100) / 100, seconds: Math.max(1, Math.round(totalSec - prevTime)) });
+      }
+    } else {
+      let left = totalMiles;
+      while (left > 0.001 && splits.length < 40) {
+        const part = Math.min(1, Math.round(left * 100) / 100);
+        splits.push({ miles: part, seconds: Math.round(part * 510) });
+        left -= part;
+      }
+    }
+    if (splits.length === 0) splits.push({ miles: Math.round(totalMiles * 100) / 100, seconds: Math.round(totalMiles * 510) });
+
+    const eles = raw.map((p) => p.ele).filter((e): e is number => e != null && Number.isFinite(e));
+    let gain = 0;
+    for (let i = 1; i < eles.length; i += 1) gain += Math.max(0, eles[i] - eles[i - 1]);
+    const elevation: number[] = [];
+    if (eles.length >= 2) {
+      const eStep = Math.max(1, Math.floor(eles.length / 12));
+      for (let i = 0; i < eles.length && elevation.length < 12; i += eStep) elevation.push(Math.round(eles[i]));
+      if (elevation.length < 2) elevation.push(Math.round(eles[eles.length - 1]));
+    } else {
+      elevation.push(0, 0);
+    }
+
+    const start = hasTime ? new Date(raw[0].time!) : new Date();
+    const day = start.toLocaleDateString('en-US', { weekday: 'long' });
+    const date = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
+    const time = start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+    const trkName = doc.querySelector('trk > name, metadata > name')?.textContent?.trim();
+    const name = trkName && trkName.length <= 26 ? trkName : 'Last activity';
+
+    return {
+      id: 'gpx-import',
+      name,
+      tag: 'GPX',
+      day,
+      date,
+      time,
+      note: 'Track shape, distance and elevation come from your Garmin GPX file.',
+      splits,
+      points,
+      elevation,
+      gain: Math.round(gain),
+    };
+  } catch {
+    return null;
+  }
+}
