@@ -1,7 +1,6 @@
-import { useEffect, useState } from 'react';
-import { Activity, CalendarDays, ClipboardCheck, Map as MapIcon, RotateCcw, Salad, SunMedium } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { Activity, CalendarDays, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium } from 'lucide-react';
 import Food from './pages/Food';
-import Log from './pages/Log';
 import Planner from './pages/Planner';
 import Routes from './pages/Routes';
 import Today from './pages/Today';
@@ -10,19 +9,18 @@ import { Segmented } from './components/ui';
 import {
   CALORIE_GOAL,
   DEFAULT_FOOD_DAY,
-  DEFAULT_LOG,
   PROTEIN_GOAL,
   RUNS,
-  dailyGoalsDone,
   dayTotals,
   formatDistance,
   formatPaceValue,
   monthSummary,
+  parseGpxToRun,
   runStats,
   toISODate,
-  type DailyLog,
   type FoodDay,
   type PageId,
+  type Run,
   type Unit,
 } from './data';
 import { useLocalStorage } from './hooks';
@@ -32,14 +30,14 @@ const NAV_ITEMS = [
   { id: 'training' as PageId, label: 'Training', icon: Activity },
   { id: 'routes' as PageId, label: 'Routes', icon: MapIcon },
   { id: 'planner' as PageId, label: 'Planner', icon: CalendarDays },
-  { id: 'log' as PageId, label: 'Log', icon: ClipboardCheck },
   { id: 'food' as PageId, label: 'Food', icon: Salad },
 ];
 
-const PAGES: PageId[] = ['today', 'training', 'routes', 'planner', 'log', 'food'];
+const PAGES: PageId[] = ['today', 'training', 'routes', 'planner', 'food'];
 
 function pageFromHash(): PageId {
   const hash = window.location.hash.replace('#', '') as PageId;
+  if (hash === 'log') return 'food';
   return PAGES.includes(hash) ? hash : 'today';
 }
 
@@ -51,20 +49,30 @@ function isoWeekNumber(date: Date): number {
   return Math.ceil(((target.getTime() - yearStart.getTime()) / 86400000 + 1) / 7);
 }
 
+type FullscreenDoc = Document & {
+  webkitFullscreenElement?: Element | null;
+  webkitExitFullscreen?: () => void;
+};
+type FullscreenElement = HTMLElement & {
+  webkitRequestFullscreen?: () => void;
+};
+
 export default function App() {
   const [page, setPage] = useState<PageId>(pageFromHash);
   const [unit, setUnit] = useLocalStorage<Unit>('baseline.unit.v1', 'mi');
   const [name, setName] = useLocalStorage<string>('baseline.name.v1', 'Alex');
+  const [gpxRun, setGpxRun] = useLocalStorage<Run | null>('baseline.gpx.v1', null);
   const [selectedRunId, setSelectedRunId] = useState(RUNS[0].id);
   const [profileOpen, setProfileOpen] = useState(false);
+  const [immersive, setImmersive] = useState(false);
   const [resetKey, setResetKey] = useState(0);
-  const [log, setLog] = useLocalStorage<DailyLog>('baseline.log.v1', DEFAULT_LOG);
   const [food, setFood] = useLocalStorage<FoodDay>('baseline.food.v1', DEFAULT_FOOD_DAY);
   const [calOverrides, setCalOverrides] = useLocalStorage<Record<string, boolean>>('baseline.calendar.v1', {});
   const [plannerMonth, setPlannerMonth] = useState(() => {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
   });
+  const stageRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     const onHash = () => setPage(pageFromHash());
@@ -88,6 +96,75 @@ export default function App() {
     return () => window.removeEventListener('keydown', onKey);
   }, [profileOpen]);
 
+  useEffect(() => {
+    const onFullScreenChange = () => {
+      const doc = document as FullscreenDoc;
+      if (!doc.fullscreenElement && !doc.webkitFullscreenElement && immersive) setImmersive(false);
+    };
+    document.addEventListener('fullscreenchange', onFullScreenChange);
+    return () => document.removeEventListener('fullscreenchange', onFullScreenChange);
+  }, [immersive]);
+
+  // Fit the page to the screen so the dashboard never needs a scroll bar.
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) return undefined;
+    let raf = 0;
+    const observer = new ResizeObserver(() => schedule());
+    const fit = () => {
+      observer.disconnect();
+      const target = stage.querySelector<HTMLElement>(':scope > .page');
+      if (!target) {
+        observer.observe(stage);
+        return;
+      }
+      stage.classList.remove('is-scroll');
+      target.style.transform = '';
+      target.style.flex = '';
+      target.style.height = '';
+      target.style.width = '';
+      const stageStyle = getComputedStyle(stage);
+      const availW = Math.max(1, stage.clientWidth - parseFloat(stageStyle.paddingLeft) - parseFloat(stageStyle.paddingRight));
+      const availH = Math.max(1, stage.clientHeight - parseFloat(stageStyle.paddingTop) - parseFloat(stageStyle.paddingBottom) - 4);
+      target.style.flex = '0 0 auto';
+      target.style.height = 'auto';
+      target.style.width = '100%';
+      const h = target.scrollHeight;
+      const w = target.scrollWidth;
+      const scale = Math.min(1, availH / Math.max(1, h), availW / Math.max(1, w));
+      if (scale >= 0.999) {
+        target.style.flex = '';
+        target.style.height = '';
+      } else if (scale < 0.6) {
+        target.style.flex = '';
+        target.style.height = '';
+        target.style.width = '';
+        stage.classList.add('is-scroll');
+      } else {
+        target.style.transform = `scale(${scale.toFixed(4)})`;
+      }
+      observer.observe(stage);
+      observer.observe(target);
+    };
+    const schedule = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(fit);
+    };
+    schedule();
+    observer.observe(stage);
+    window.addEventListener('resize', schedule);
+    window.addEventListener('orientationchange', schedule);
+    document.fonts?.ready.then(schedule).catch(() => undefined);
+    const timers = [window.setTimeout(schedule, 250), window.setTimeout(schedule, 900), window.setTimeout(schedule, 1800)];
+    return () => {
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      window.removeEventListener('resize', schedule);
+      window.removeEventListener('orientationchange', schedule);
+      timers.forEach((timer) => window.clearTimeout(timer));
+    };
+  }, [page, resetKey, immersive, gpxRun]);
+
   const now = new Date();
   const year = now.getFullYear();
   const dateLabel = now.toLocaleDateString('en-GB', {
@@ -102,7 +179,8 @@ export default function App() {
   const cleanName = name.trim();
   const initials = (cleanName[0] ?? 'A').toUpperCase();
 
-  const selectedRun = RUNS.find((run) => run.id === selectedRunId) ?? RUNS[0];
+  const runs = gpxRun ? [gpxRun, ...RUNS] : RUNS;
+  const selectedRun = runs.find((run) => run.id === selectedRunId) ?? runs[0];
   const selectedStats = runStats(selectedRun);
 
   const todayISO = toISODate(now);
@@ -110,7 +188,6 @@ export default function App() {
   const plannerMonthName = new Date(plannerMonth.year, plannerMonth.month, 1).toLocaleDateString('en-US', {
     month: 'long',
   });
-  const goalCount = dailyGoalsDone(log).count;
   const foodTotals = dayTotals(food);
   const kcalLeft = Math.max(0, CALORIE_GOAL - foodTotals.kcal);
   const proteinLeft = Math.max(0, PROTEIN_GOAL - foodTotals.protein);
@@ -156,10 +233,6 @@ export default function App() {
           A quiet month. <em>Nothing planned for {plannerMonthName}.</em>
         </>
       )
-    ) : page === 'log' ? (
-      <>
-        Check in. <em>{goalCount} of 3 daily goals done.</em>
-      </>
     ) : kcalLeft > 0 && proteinLeft > 0 ? (
       <>
         {kcalText} kcal in. <em>{kcalLeftText} kcal and {proteinLeft} g protein to go.</em>
@@ -178,6 +251,39 @@ export default function App() {
       </>
     );
 
+  const importGpx = (text: string) => {
+    const run = parseGpxToRun(text);
+    if (!run) return false;
+    setGpxRun(run);
+    setSelectedRunId(run.id);
+    return true;
+  };
+
+  const clearGpx = () => {
+    setGpxRun(null);
+    setSelectedRunId(RUNS[0].id);
+  };
+
+  const toggleFullScreen = () => {
+    const doc = document as FullscreenDoc;
+    const root = document.documentElement as FullscreenElement;
+    const next = !immersive;
+    setImmersive(next);
+    setProfileOpen(false);
+    try {
+      if (next) {
+        if (root.requestFullscreen) root.requestFullscreen().catch(() => undefined);
+        else if (root.webkitRequestFullscreen) root.webkitRequestFullscreen();
+      } else if (doc.fullscreenElement) {
+        doc.exitFullscreen?.().catch(() => undefined);
+      } else if (doc.webkitFullscreenElement) {
+        doc.webkitExitFullscreen?.();
+      }
+    } catch {
+      /* full screen is not ready on this browser; the layout still goes immersive */
+    }
+  };
+
   const resetDemo = () => {
     [
       'baseline.plan.v1',
@@ -188,6 +294,7 @@ export default function App() {
       'baseline.food.v1',
       'baseline.groceries.v1',
       'baseline.calendar.v1',
+      'baseline.gpx.v1',
     ].forEach((key) => {
       try {
         window.localStorage.removeItem(key);
@@ -198,8 +305,8 @@ export default function App() {
     setResetKey((key) => key + 1);
     setName('Alex');
     setUnit('mi');
-    setLog(DEFAULT_LOG);
     setFood(DEFAULT_FOOD_DAY);
+    setGpxRun(null);
     setCalOverrides({});
     const d = new Date();
     setPlannerMonth({ year: d.getFullYear(), month: d.getMonth() });
@@ -209,7 +316,7 @@ export default function App() {
   };
 
   return (
-    <div className="app">
+    <div className={`app${immersive ? ' is-immersive' : ''}`}>
       <header className="topbar">
         <button type="button" className="brand" onClick={() => setPage('today')} aria-label="Baseline — go to Today">
           <span className="brand-mark" aria-hidden="true">
@@ -232,6 +339,16 @@ export default function App() {
             <i className="status-dot" />
             {year} · Sample data
           </span>
+          <button
+            type="button"
+            className="fullscreen-btn"
+            aria-label={immersive ? 'Exit full screen' : 'Full screen mode'}
+            aria-pressed={immersive}
+            title={immersive ? 'Exit full screen' : 'Full screen mode'}
+            onClick={toggleFullScreen}
+          >
+            {immersive ? <Minimize2 size={15} strokeWidth={2.2} /> : <Maximize2 size={15} strokeWidth={2.2} />}
+          </button>
           <Segmented
             options={[
               { value: 'mi', label: 'mi' },
@@ -298,11 +415,17 @@ export default function App() {
         <h1>{heroTitle}</h1>
       </div>
 
-      <main className="stage">
+      <main className="stage" ref={stageRef}>
         {page === 'today' && <Today key={`today-${resetKey}`} />}
         {page === 'training' && <Training unit={unit} />}
         {page === 'routes' && (
-          <Routes run={selectedRun} onSelectRun={setSelectedRunId} unit={unit} />
+          <Routes
+            run={selectedRun}
+            runs={runs}
+            onSelectRun={setSelectedRunId}
+            onImportGpx={importGpx}
+            unit={unit}
+          />
         )}
         {page === 'planner' && (
           <Planner
@@ -316,7 +439,6 @@ export default function App() {
             unit={unit}
           />
         )}
-        {page === 'log' && <Log key={`log-${resetKey}`} log={log} setLog={setLog} />}
         {page === 'food' && <Food key={`food-${resetKey}`} day={food} setDay={setFood} />}
       </main>
 
@@ -337,6 +459,12 @@ export default function App() {
             </button>
           );
         })}
+        {immersive && (
+          <button type="button" onClick={toggleFullScreen} aria-label="Exit full screen">
+            <Minimize2 size={16} strokeWidth={2.2} />
+            Exit
+          </button>
+        )}
       </nav>
     </div>
   );

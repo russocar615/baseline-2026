@@ -1,0 +1,337 @@
+/* ==========================================================================
+   Baseline 2026 — grey + light purple glass bento theme
+   Loaded last. Overrides the palette, adds glass and a fit-to-screen layout.
+   ========================================================================== */
+
+:root {
+  color-scheme: dark;
+  --bg: #121116;
+  --text: #f5f3fa;
+  --text-soft: #dedbe9;
+  --muted: #aaa6bb;
+  --faint: #7b778d;
+  --line: rgba(255, 255, 255, 0.09);
+  --line-strong: rgba(255, 255, 255, 0.18);
+  --lime: #c9b8ff;
+  --lime-soft: #ded4ff;
+  --mint: #a9a5bb;
+  --peach: #b3adc6;
+  --gold: #d6cfeb;
+  --lilac: #e0d7ff;
+  --rose: #c9c3db;
+  --card-a: rgba(255, 255, 255, 0.085);
+  --card-b: rgba(255, 255, 255, 0.035);
+  --radius: 26px;
+}
+
+html,
+body {
+  height: 100%;
+  background: #121116;
+}
+
+body {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+body::before {
+  background:
+    radial-gradient(900px 620px at 12% -10%, rgba(201, 184, 255, 0.22), transparent 62%),
+    radial-gradient(820px 560px at 92% 0%, rgba(169, 165, 187, 0.16), transparent 60%),
+    radial-gradient(1000px 700px at 50% 115%, rgba(201, 184, 255, 0.13), transparent 64%),
+    linear-gradient(180deg, #18171f 0%, #111015 100%);
+}
+
+/* --------------------------- Full screen shell --------------------------- */
+
+.app {
+  height: 100dvh;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: env(safe-area-inset-top);
+}
+
+.app.is-immersive {
+  padding-top: 0;
+}
+
+.app.is-immersive .topbar,
+.app.is-immersive .hero {
+  display: none;
+}
+
+.app.is-immersive .stage {
+  padding-top: 14px;
+}
+
+.topbar {
+  padding-top: 12px;
+  padding-bottom: 2px;
+}
+
+.hero {
+  padding-top: 8px;
+  padding-bottom: 10px;
+}
+
+.hero h1 {
+  font-size: clamp(26px, 2.5vw, 40px);
+}
+
+.stage {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow: hidden;
+  padding-top: 2px;
+  padding-bottom: 76px;
+}
+
+.stage.is-scroll {
+  overflow-y: auto;
+  overflow-x: hidden;
+  -webkit-overflow-scrolling: touch;
+}
+
+.stage.is-scroll .page {
+  flex: none;
+  height: auto;
+}
+
+.page {
+  /* No transform in this animation, so the fit-to-screen scale stays in control. */
+  animation: fadeIn 0.3s ease both;
+  transform-origin: top center;
+  will-change: transform;
+}
+
+.food-page {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+}
+
+.food-page .food-grid,
+.food-page .log-grid {
+  flex: 1 1 auto;
+}
+
+.food-tabs {
+  display: flex;
+  justify-content: center;
+}
+
+/* ------------------------------ Bento glass ------------------------------ */
+
+.card {
+  border-radius: var(--radius);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 46%, rgba(201, 184, 255, 0.06) 100%);
+  box-shadow:
+    0 26px 54px -30px rgba(0, 0, 0, 0.88),
+    0 3px 12px -6px rgba(0, 0, 0, 0.45),
+    inset 0 1px 0 rgba(255, 255, 255, 0.24),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+}
+
+.muscle-card,
+.food-card,
+.log-card,
+.calendar-card,
+.plan-session-card,
+.map-card {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 46%, rgba(201, 184, 255, 0.06) 100%);
+}
+
+.food-card,
+.log-card {
+  padding: 13px 15px 14px;
+}
+
+.food-row,
+.log-row,
+.today-grid,
+.training-grid,
+.stack,
+.center-mid,
+.training-bottom {
+  gap: 12px;
+}
+
+.food-grid,
+.log-grid {
+  gap: 12px;
+}
+
+.card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(120deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0) 34%);
+  opacity: 0.55;
+}
+
+.card > * {
+  z-index: 1;
+}
+
+/* --------------------------- Glass controls ------------------------------ */
+
+.brand-mark {
+  background: linear-gradient(135deg, #e0d7ff 0%, #a9a5bb 100%);
+  color: #1c1630;
+  box-shadow:
+    0 10px 24px -10px rgba(201, 184, 255, 0.65),
+    inset 0 1px 0 rgba(255, 255, 255, 0.5);
+}
+
+.avatar {
+  background: #23202c;
+}
+
+.avatar-btn {
+  background: conic-gradient(from 210deg, #e0d7ff, #a9a5bb, #c9b8ff, #b3adc6, #e0d7ff);
+  box-shadow: 0 8px 20px -10px rgba(201, 184, 255, 0.55);
+}
+
+.status-pill,
+.segmented,
+.soft-pill,
+.profile-field input {
+  border-color: rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.segmented button.is-active {
+  background: linear-gradient(135deg, #e0d7ff, #c9b8ff);
+  color: #1c1630;
+  box-shadow: 0 6px 16px -8px rgba(201, 184, 255, 0.7);
+}
+
+.profile-popover {
+  background: rgba(34, 31, 44, 0.72);
+  border-color: rgba(255, 255, 255, 0.16);
+  -webkit-backdrop-filter: blur(26px) saturate(150%);
+  backdrop-filter: blur(26px) saturate(150%);
+}
+
+.profile-popover::before {
+  background: rgba(34, 31, 44, 0.85);
+}
+
+.chart-tip {
+  background: rgba(34, 31, 44, 0.82);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+}
+
+.fullscreen-btn {
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--text-soft);
+  -webkit-backdrop-filter: blur(16px);
+  backdrop-filter: blur(16px);
+  transition:
+    background 0.18s ease,
+    color 0.18s ease;
+}
+
+.fullscreen-btn:hover {
+  background: rgba(201, 184, 255, 0.18);
+  color: var(--text);
+}
+
+/* Bottom navigation as a glass pill */
+
+.bottom-nav {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(30, 28, 40, 0.58);
+  box-shadow:
+    0 22px 50px -20px rgba(0, 0, 0, 0.9),
+    0 0 40px -18px rgba(201, 184, 255, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  -webkit-backdrop-filter: blur(28px) saturate(160%);
+  backdrop-filter: blur(28px) saturate(160%);
+}
+
+.bottom-nav button.is-active {
+  background: linear-gradient(135deg, #efe9ff 0%, #c9b8ff 60%, #b3a3ef 100%);
+  color: #1c1630;
+  box-shadow:
+    0 10px 24px -10px rgba(201, 184, 255, 0.75),
+    inset 0 1px 0 rgba(255, 255, 255, 0.6);
+}
+
+/* ------------------------- Route import control -------------------------- */
+
+.gpx-import {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(201, 184, 255, 0.32);
+  background: rgba(201, 184, 255, 0.1);
+  color: var(--lilac);
+  font-size: 10px;
+  font-weight: 650;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.15s ease;
+}
+
+.gpx-import:hover {
+  background: rgba(201, 184, 255, 0.2);
+}
+
+.gpx-import input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.pick-head-right {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.gpx-hint {
+  margin: 8px 0 0;
+  color: var(--faint);
+  font-size: 10px;
+  line-height: 1.45;
+}
+
+.gpx-hint.is-error {
+  color: var(--peach);
+}
+
+/* Keep the bento radius when the narrow layouts switch on. */
+
+@media (max-width: 900px) {
+  .card {
+    border-radius: 22px;
+  }
+}
