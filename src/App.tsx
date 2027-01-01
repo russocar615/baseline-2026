@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState, type FormEvent } from 'react';
-import { Activity, CalendarDays, Check, ClipboardCopy, Download, FileText, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium, X } from 'lucide-react';
+import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
+import { Activity, CalendarDays, Check, ClipboardCopy, Download, FileText, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium, Upload, X } from 'lucide-react';
 import Food from './pages/Food';
 import Planner from './pages/Planner';
 import Routes from './pages/Routes';
@@ -44,6 +44,7 @@ import {
 import { computeReadiness, defaultReadiness, fitnessChangePct, foodHighlights, topMuscle, MUSCLE_NAME } from './highlights';
 import { MUSCLE_LOAD } from './data';
 import { useLocalStorage } from './hooks';
+import { DEFAULT_BODY_LOOK, HAIR_COLORS, SKIN_TONES, lookFromPhoto, type BodyLook } from './bodyLook';
 
 const NAV_ITEMS = [
   { id: 'today' as PageId, label: 'Today', icon: SunMedium },
@@ -90,6 +91,8 @@ export default function App() {
   const [page, setPage] = useState<PageId>(pageFromHash);
   const [unit, setUnit] = useLocalStorage<Unit>('baseline.unit.v1', 'mi');
   const [name, setName] = useLocalStorage<string>('baseline.name.v1', 'Alex');
+  const [look, setLook] = useLocalStorage<BodyLook>('baseline.body.v1', DEFAULT_BODY_LOOK);
+  const [lookMsg, setLookMsg] = useState('');
   const [gpxRun, setGpxRun] = useLocalStorage<Run | null>('baseline.gpx.v1', null);
   const [selectedRunId, setSelectedRunId] = useState(RUNS[0].id);
   const [profileOpen, setProfileOpen] = useState(false);
@@ -350,7 +353,6 @@ export default function App() {
         gpxRun,
         overrides: calOverrides,
         tasks: readStored<Task[]>('baseline.plan.v1', DEFAULT_TASKS),
-        checkins: readStored<string[]>('baseline.checkins.v1', []),
         groceries: readStored<GroceryItem[]>('baseline.groceries.v1', DEFAULT_GROCERIES),
         pantry: readStored<PantryItem[]>('baseline.pantry.v1', DEFAULT_PANTRY),
         garmin,
@@ -382,6 +384,24 @@ export default function App() {
   const clearGarmin = () => {
     setGarmin(null);
     setGarminMsg('Garmin data cleared. The dashboard uses sample values again.');
+  };
+
+  const onLookPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    if (file.type && !file.type.startsWith('image/')) {
+      setLookMsg('Choose an image file, such as a JPG or PNG.');
+      return;
+    }
+    setLookMsg('Reading your photo…');
+    try {
+      const next = await lookFromPhoto(file);
+      setLook(next);
+      setLookMsg('Matched skin and hair color to your photo.');
+    } catch (error) {
+      setLookMsg(error instanceof Error ? error.message : 'Could not read that photo.');
+    }
   };
 
   const copyBriefing = async () => {
@@ -431,6 +451,7 @@ export default function App() {
       'baseline.pantry.v1',
       'baseline.garmin.v1',
       'baseline.garmin.cfg.v1',
+      'baseline.body.v1',
     ].forEach((key) => {
       try {
         window.localStorage.removeItem(key);
@@ -446,6 +467,8 @@ export default function App() {
     setGarmin(null);
     setGarminCfg(EMPTY_GARMIN_SETTINGS);
     setGarminMsg('');
+    setLook(DEFAULT_BODY_LOOK);
+    setLookMsg('');
     setCalOverrides({});
     const d = new Date();
     setPlannerMonth({ year: d.getFullYear(), month: d.getMonth() });
@@ -562,7 +585,9 @@ export default function App() {
                 setProfileOpen((open) => !open);
               }}
             >
-              <span className="avatar">{initials}</span>
+              <span className={`avatar${look.photo ? ' has-photo' : ''}`}>
+                {look.photo ? <img src={look.photo} alt="" /> : initials}
+              </span>
             </button>
             {profileOpen && (
               <>
@@ -582,9 +607,54 @@ export default function App() {
                       maxLength={18}
                       onChange={(event) => setName(event.target.value)}
                       placeholder="Alex"
-                      autoFocus
-                    />
+                    autoFocus
+                  />
                   </label>
+                  <div className="look-form">
+                    <p className="profile-title">Your look</p>
+                    <label className="look-upload">
+                      <Upload size={12} /> {look.photo ? 'Change photo' : 'Upload photo'}
+                      <input type="file" accept="image/*" onChange={onLookPhoto} aria-label="Upload your photo for the body map" />
+                    </label>
+                    {lookMsg && (
+                      <p className="garmin-msg" role="status">
+                        {lookMsg}
+                      </p>
+                    )}
+                    <div className="look-row">
+                      <span className="look-row-label">Skin</span>
+                      <div className="look-swatches" role="group" aria-label="Skin tone">
+                        {SKIN_TONES.map((tone) => (
+                          <button
+                            type="button"
+                            key={tone.value}
+                            className={`look-swatch${look.skin.toLowerCase() === tone.value ? ' is-active' : ''}`}
+                            style={{ background: tone.value }}
+                            aria-label={`${tone.name} skin`}
+                            aria-pressed={look.skin.toLowerCase() === tone.value}
+                            onClick={() => setLook({ ...look, skin: tone.value })}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <div className="look-row">
+                      <span className="look-row-label">Hair</span>
+                      <div className="look-swatches" role="group" aria-label="Hair color">
+                        {HAIR_COLORS.map((tone) => (
+                          <button
+                            type="button"
+                            key={tone.value}
+                            className={`look-swatch${look.hair.toLowerCase() === tone.value ? ' is-active' : ''}`}
+                            style={{ background: tone.value }}
+                            aria-label={`${tone.name} hair`}
+                            aria-pressed={look.hair.toLowerCase() === tone.value}
+                            onClick={() => setLook({ ...look, hair: tone.value })}
+                          />
+                        ))}
+                      </div>
+                    </div>
+                    <p className="profile-note">The body map uses these colors. A photo sets the skin and hair color from your image.</p>
+                  </div>
                   <form className="garmin-form" onSubmit={saveGarmin}>
                     <p className="profile-title garmin-title">Garmin API</p>
                     <label className="profile-field">
@@ -634,7 +704,7 @@ export default function App() {
                     </p>
                   </form>
                   <p className="profile-note">
-                    Saved only in this browser. Your name, tasks, check-ins and units stay on this device.
+                    Saved only in this browser. Your name, tasks, look and units stay on this device.
                   </p>
                   <button type="button" className="reset-btn" onClick={resetDemo}>
                     <RotateCcw size={13} /> Reset demo data
@@ -659,7 +729,7 @@ export default function App() {
 
       <main className="stage" ref={stageRef}>
         {page === 'today' && <Today key={`today-${resetKey}`} garmin={garmin} />}
-        {page === 'training' && <Training unit={unit} />}
+        {page === 'training' && <Training unit={unit} look={look} />}
         {page === 'routes' && (
           <Routes
             run={selectedRun}
