@@ -1,0 +1,343 @@
+/* ==========================================================================
+   Update layer (loaded after glass.css): fill gauges, Today's fuel card,
+   richer food stat cards, and profile "Your look" controls.
+   ========================================================================== */
+
+/* ------------------------------ Fill gauges ------------------------------ */
+
+.fill-gauge {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.fill-gauge .gauge-shell {
+  fill: rgba(255, 253, 247, 0.62);
+}
+
+.fill-gauge .gauge-outline {
+  fill: none;
+  stroke: rgba(36, 36, 34, 0.42);
+  stroke-width: 1.8;
+  stroke-linejoin: round;
+  stroke-linecap: round;
+}
+
+.fill-gauge .gauge-cap-accent {
+  fill: #48f5c4;
+  stroke: rgba(36, 36, 34, 0.42);
+  stroke-width: 1.5;
+}
+
+.fill-gauge .gauge-cap-dark {
+  fill: #242424;
+}
+
+.fill-gauge .gauge-cap-light {
+  fill: #f5f1e8;
+  stroke: rgba(36, 36, 34, 0.42);
+  stroke-width: 1.4;
+}
+
+.fill-gauge .gauge-shine {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.7);
+  stroke-width: 2;
+  stroke-linecap: round;
+}
+
+.fill-gauge .gauge-stripe {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.22);
+  stroke-width: 1.4;
+  stroke-linecap: round;
+}
+
+.fill-gauge.is-over .gauge-outline {
+  stroke: rgba(36, 36, 34, 0.72);
+}
+
+.fill-gauge.is-over .gauge-shell {
+  fill: rgba(36, 36, 34, 0.14);
+}
+
+/* ---------------------------- Food stat cards ---------------------------- */
+
+.food-stat-main {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 auto;
+  min-height: 0;
+}
+
+.food-stat-body {
+  flex: 1 1 auto;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  justify-content: center;
+}
+
+.food-stat-card .food-stat-value {
+  font-size: 22px;
+}
+
+.food-stat-vessel {
+  flex: 0 0 auto;
+  display: block;
+  width: 30px;
+  height: 40px;
+}
+
+.food-stat-card.is-water .food-stat-vessel {
+  width: 26px;
+  height: 40px;
+}
+
+.food-stat-card.is-sugar .food-stat-vessel {
+  width: 28px;
+  height: 38px;
+}
+
+/* ------------------------------- Log page -------------------------------- */
+
+.caf-lead {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.caf-vessel {
+  flex: 0 0 auto;
+  display: block;
+  width: 32px;
+  height: 40px;
+}
+
+.log-figure .fill-gauge {
+  width: 54px;
+  height: 70px;
+}
+
+/* ---------------------------- Today's fuel card --------------------------- */
+
+.fuel-card {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 13px 14px 11px;
+}
+
+.fuel-card .card-head {
+  margin-bottom: 0;
+}
+
+.fuel-strip {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 6px;
+}
+
+.fuel-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 7px 3px 6px;
+  border-radius: 13px;
+  border: 1px solid var(--line);
+  background: rgba(255, 253, 247, 0.58);
+  color: var(--text);
+  text-decoration: none;
+  text-align: center;
+  transition:
+    border-color 0.15s ease,
+    background 0.15s ease,
+    transform 0.15s ease;
+}
+
+.fuel-item:hover {
+  border-color: rgba(31, 158, 128, 0.5);
+  background: rgba(72, 245, 196, 0.18);
+  transform: translateY(-1px);
+}
+
+.fuel-vessel {
+  display: block;
+  width: 26px;
+  height: 34px;
+}
+
+.fuel-value {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 2px;
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.fuel-value small {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 600;
+  letter-spacing: 0;
+}
+
+.fuel-label {
+  color: var(--muted);
+  font-size: 8.5px;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  line-height: 1.1;
+}
+
+.fuel-pct {
+  color: var(--faint);
+  font-size: 8px;
+  font-weight: 650;
+  line-height: 1;
+}
+
+.fuel-item.is-over {
+  border-color: rgba(36, 36, 34, 0.32);
+}
+
+.fuel-item.is-over .fuel-pct {
+  color: var(--text);
+}
+
+.fuel-more {
+  align-self: flex-end;
+  color: var(--accent-ink);
+  font-size: 10px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
+.fuel-more:hover {
+  text-decoration: underline;
+}
+
+/* ------------------------------- Your look -------------------------------- */
+
+.look-form {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  margin-top: 11px;
+  padding-top: 10px;
+  border-top: 1px solid var(--line);
+}
+
+.look-form .profile-title {
+  margin: 0;
+}
+
+.look-upload {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid var(--line-strong);
+  background: rgba(72, 245, 196, 0.4);
+  color: #242424;
+  font-size: 10.5px;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+}
+
+.look-upload:hover {
+  background: #48f5c4;
+}
+
+.look-upload input {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  cursor: pointer;
+}
+
+.look-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.look-row-label {
+  flex: 0 0 30px;
+  color: var(--faint);
+  font-size: 9px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.look-swatches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.look-swatch {
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  border: 2px solid rgba(36, 36, 34, 0.2);
+  padding: 0;
+  cursor: pointer;
+  transition:
+    transform 0.12s ease,
+    box-shadow 0.12s ease;
+}
+
+.look-swatch:hover {
+  transform: scale(1.08);
+}
+
+.look-swatch.is-active {
+  border-color: #242424;
+  box-shadow: 0 0 0 2px #48f5c4;
+}
+
+/* Avatar photo */
+
+.avatar.has-photo {
+  padding: 0;
+  overflow: hidden;
+}
+
+.avatar.has-photo img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Small screens */
+
+@media (max-width: 900px) {
+  .food-stat-vessel {
+    width: 26px;
+    height: 34px;
+  }
+
+  .fuel-strip {
+    gap: 5px;
+  }
+}
