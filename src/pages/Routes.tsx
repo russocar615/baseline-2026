@@ -1,9 +1,9 @@
-import { useState } from 'react';
+import { useRef, useState, type ChangeEvent } from 'react';
+import { Upload } from 'lucide-react';
 import RouteMap, { type MapMode } from '../components/RouteMap';
 import { Segmented } from '../components/ui';
 import { smoothPath, type Point } from '../chartUtils';
 import {
-  RUNS,
   formatDistance,
   formatDuration,
   formatPace,
@@ -39,7 +39,7 @@ const THUMB_RIVER: [number, number][] = [
 
 function RouteThumb({ run, active }: { run: Run; active: boolean }) {
   const tx = (x: number) => 8 + x * 1.4;
-  const ty = (y: number) => 5 + y * 1.08;
+  const ty = (y: number) => 8 + y * 1.08;
   const parkPts = THUMB_PARK.map(([x, y]) => `${tx(x).toFixed(1)},${ty(y).toFixed(1)}`).join(' ');
   const riverD = smoothPath(THUMB_RIVER.map(([x, y]) => [tx(x), ty(y)] as Point));
   const routePts = run.points.map(([x, y]) => `${tx(x).toFixed(1)},${ty(y).toFixed(1)}`).join(' ');
@@ -47,25 +47,25 @@ function RouteThumb({ run, active }: { run: Run; active: boolean }) {
 
   return (
     <svg className="pick-thumb" viewBox="0 0 120 64" aria-hidden="true">
-      <rect width="120" height="64" rx="10" fill="rgba(9, 20, 16, 0.9)" />
-      <g stroke="rgba(236, 245, 230, 0.06)" strokeWidth="1">
+      <rect width="120" height="64" rx="10" fill="rgba(20, 18, 28, 0.9)" />
+      <g stroke="rgba(240, 237, 248, 0.06)" strokeWidth="1">
         <line x1="0" y1="22" x2="120" y2="22" />
         <line x1="0" y1="43" x2="120" y2="43" />
         <line x1="40" y1="0" x2="40" y2="64" />
         <line x1="80" y1="0" x2="80" y2="64" />
       </g>
-      <polygon points={parkPts} fill="rgba(111, 227, 193, 0.10)" />
-      <path d={riverD} fill="none" stroke="rgba(111, 227, 193, 0.22)" strokeWidth="4" strokeLinecap="round" />
+      <polygon points={parkPts} fill="rgba(169, 165, 187, 0.10)" />
+      <path d={riverD} fill="none" stroke="rgba(169, 165, 187, 0.22)" strokeWidth="4" strokeLinecap="round" />
       <polyline
         points={routePts}
         fill="none"
-        stroke={active ? '#D9F26B' : 'rgba(244, 241, 230, 0.55)'}
+        stroke={active ? '#C9B8FF' : 'rgba(243, 241, 248, 0.55)'}
         strokeWidth={active ? 2.2 : 1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={active ? { filter: 'drop-shadow(0 0 4px rgba(217,242,107,0.65))' } : undefined}
+        style={active ? { filter: 'drop-shadow(0 0 4px rgba(201, 184, 255, 0.65))' } : undefined}
       />
-      <circle cx={tx(startX)} cy={ty(startY)} r={active ? 2.5 : 2} fill={active ? '#D9F26B' : 'rgba(244, 241, 230, 0.75)'} />
+      <circle cx={tx(startX)} cy={ty(startY)} r={active ? 2.5 : 2} fill={active ? '#C9B8FF' : 'rgba(243, 241, 248, 0.75)'} />
     </svg>
   );
 }
@@ -81,7 +81,7 @@ function RunCard({ run, unit }: { run: Run; unit: Unit }) {
       <div className="card-head">
         <div>
           <div className="card-kicker">
-            {run.day.slice(0, 3)}, {run.date} · {run.time}
+            {run.id === 'gpx-import' ? 'Last activity · Garmin GPX' : `${run.day.slice(0, 3)}, ${run.date} · ${run.time}`}
           </div>
           <h2 className="run-name">{run.name}</h2>
         </div>
@@ -142,18 +142,47 @@ function PickRunCard({
   runs,
   selectedId,
   onSelect,
+  onImportGpx,
   unit,
 }: {
   runs: Run[];
   selectedId: string;
   onSelect: (id: string) => void;
+  onImportGpx: (text: string) => boolean;
   unit: Unit;
 }) {
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (event: ChangeEvent<HTMLInputElement>) => {
+    const file = event.target.files?.[0];
+    event.target.value = '';
+    if (!file) return;
+    try {
+      const text = await file.text();
+      const ok = onImportGpx(text);
+      setMsg(
+        ok
+          ? { ok: true, text: `Map updated from ${file.name}. This is your true track.` }
+          : { ok: false, text: `Could not read ${file.name}. Pick a GPX file from Garmin Connect.` },
+      );
+    } catch {
+      setMsg({ ok: false, text: 'Could not open that file. Pick a GPX file from Garmin Connect.' });
+    }
+  };
+
   return (
     <section className="card pick-card" aria-label="Pick a run">
       <div className="card-head">
         <h2>Pick a run</h2>
-        <span className="soft-pill">Last 10 days</span>
+        <div className="pick-head-right">
+          <span className="soft-pill">{runs[0]?.id === 'gpx-import' ? 'Last activity' : 'Last 10 days'}</span>
+          <label className="gpx-import" title="Load a GPX file from Garmin Connect">
+            <Upload size={11} strokeWidth={2.4} />
+            Import GPX
+            <input ref={fileRef} type="file" accept=".gpx,application/gpx+xml,application/xml" onChange={handleFile} />
+          </label>
+        </div>
       </div>
       <div className="pick-grid">
         {runs.map((run) => {
@@ -177,6 +206,16 @@ function PickRunCard({
           );
         })}
       </div>
+      {msg ? (
+        <p className={`gpx-hint${msg.ok ? '' : ' is-error'}`} role="status">
+          {msg.text}
+        </p>
+      ) : (
+        <p className="gpx-hint">
+          Use the last activity. To show the true track, open it in Garmin Connect, pick Export to GPX, then import
+          the file here.
+        </p>
+      )}
     </section>
   );
 }
@@ -209,17 +248,17 @@ function ElevationCard({ run, unit }: { run: Run; unit: Unit }) {
         <svg viewBox={`0 0 ${ELEV_W} ${ELEV_H}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="elevFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#F6C76C" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#F6C76C" stopOpacity="0" />
+              <stop offset="0%" stopColor="#D6CFEB" stopOpacity="0.32" />
+              <stop offset="100%" stopColor="#D6CFEB" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="elevLine" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6FE3C1" />
-              <stop offset="55%" stopColor="#F6C76C" />
-              <stop offset="100%" stopColor="#FFA183" />
+              <stop offset="0%" stopColor="#A9A5BB" />
+              <stop offset="55%" stopColor="#D6CFEB" />
+              <stop offset="100%" stopColor="#C9B8FF" />
             </linearGradient>
           </defs>
-          <line x1="4" x2={ELEV_W - 4} y1={ELEV_H * 0.35} y2={ELEV_H * 0.35} stroke="rgba(244,241,230,0.06)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-          <line x1="4" x2={ELEV_W - 4} y1={ELEV_H * 0.7} y2={ELEV_H * 0.7} stroke="rgba(244,241,230,0.06)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="4" x2={ELEV_W - 4} y1={ELEV_H * 0.35} y2={ELEV_H * 0.35} stroke="rgba(243,241,248,0.06)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="4" x2={ELEV_W - 4} y1={ELEV_H * 0.7} y2={ELEV_H * 0.7} stroke="rgba(243,241,248,0.06)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <path d={area} fill="url(#elevFill)" />
           <path
             d={line}
@@ -245,16 +284,21 @@ function ElevationCard({ run, unit }: { run: Run; unit: Unit }) {
 
 export default function Routes({
   run,
+  runs,
   onSelectRun,
+  onImportGpx,
   unit,
 }: {
   run: Run;
+  runs: Run[];
   onSelectRun: (id: string) => void;
+  onImportGpx: (text: string) => boolean;
   unit: Unit;
 }) {
   const [allRuns, setAllRuns] = useState(false);
   const [mapMode, setMapMode] = useState<MapMode>('3d');
   const stats = runStats(run);
+  const isGpx = run.id === 'gpx-import';
 
   return (
     <div className="page routes-grid">
@@ -265,7 +309,7 @@ export default function Routes({
           </div>
           <div className="map-top">
             <div className="map-chip">
-              <span className="map-chip-kicker">Route map</span>
+              <span className="map-chip-kicker">{isGpx ? 'Last activity · true track' : 'Route map'}</span>
               <span className="map-chip-title">
                 {run.name} <em>· {formatDistance(stats.totalMiles, unit)}</em>
               </span>
@@ -299,7 +343,9 @@ export default function Routes({
               <div className="route-gradient" />
               <span>Faster</span>
             </div>
-            <span className="map-credit">Stylised city map · demo data</span>
+            <span className="map-credit">
+              {isGpx ? 'Track from your GPX file' : 'Stylised city map · demo data'}
+            </span>
           </div>
         </section>
         <ElevationCard run={run} unit={unit} />
@@ -307,7 +353,13 @@ export default function Routes({
 
       <div className="stack run-side">
         <RunCard run={run} unit={unit} />
-        <PickRunCard runs={RUNS} selectedId={run.id} onSelect={onSelectRun} unit={unit} />
+        <PickRunCard
+          runs={runs}
+          selectedId={run.id}
+          onSelect={onSelectRun}
+          onImportGpx={onImportGpx}
+          unit={unit}
+        />
       </div>
     </div>
   );
