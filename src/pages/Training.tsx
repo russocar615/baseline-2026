@@ -1,6 +1,7 @@
 import { useId, useState } from 'react';
 import { Dumbbell, Footprints } from 'lucide-react';
 import BodyMap from '../components/BodyMap';
+import type { BodyLook } from '../bodyLook';
 import { Donut, Ring, Segmented } from '../components/ui';
 import { smoothPath, type Point } from '../chartUtils';
 import {
@@ -29,7 +30,7 @@ const MUSCLE_LABELS: Record<MuscleKey, string> = {
 
 /* ------------------------------ Muscle card ------------------------------ */
 
-function MuscleCard() {
+function MuscleCard({ look }: { look: BodyLook }) {
   const [period, setPeriod] = useState<'7d' | '28d'>('7d');
   const [view, setView] = useState<'front' | 'back'>('front');
   const loads = MUSCLE_LOAD[period];
@@ -69,7 +70,7 @@ function MuscleCard() {
           />
         </div>
         <div className="body-wrap" key={`${view}-${period}`}>
-          <BodyMap loads={loads} view={view} periodLabel={periodLabel} />
+          <BodyMap loads={loads} view={view} periodLabel={periodLabel} look={look} />
         </div>
         <div className="body-caption">
           <span className="body-caption-dot" />
@@ -404,11 +405,11 @@ function LoadEffortCard() {
 
 /* --------------------------------- Page ---------------------------------- */
 
-export default function Training({ unit }: { unit: Unit }) {
+export default function Training({ unit, look }: { unit: Unit; look: BodyLook }) {
   return (
     <div className="page training-grid">
       <div className="stack col-left">
-        <MuscleCard />
+        <MuscleCard look={look} />
       </div>
       <div className="stack col-center">
         <RecoveredCard />
