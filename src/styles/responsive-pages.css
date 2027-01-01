@@ -1,0 +1,206 @@
+/* ------------------------ Planner + Log: Responsive ----------------------- */
+
+@media (max-width: 1280px) {
+  .cal-cell {
+    padding: 6px 7px;
+  }
+
+  .plan-session-title {
+    font-size: 25px;
+  }
+}
+
+@media (max-width: 1120px) {
+  .planner-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .calendar-card {
+    min-height: 0;
+  }
+
+  .cal-cell {
+    min-height: 84px;
+  }
+
+  .plan-session-card {
+    min-height: 0;
+  }
+
+  .log-grid,
+  .log-row {
+    flex: none;
+  }
+
+  .log-row-1,
+  .log-row-2 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .caffeine-card {
+    grid-column: 1 / -1;
+    min-height: 290px;
+  }
+
+  .energy-card {
+    grid-column: 1 / -1;
+    min-height: 0;
+  }
+
+  .log-card {
+    min-height: 230px;
+  }
+}
+
+@media (max-width: 720px) {
+  .calendar-card,
+  .planner-distance-card,
+  .plan-session-card,
+  .log-card,
+  .log-anything {
+    padding: 14px;
+    border-radius: 20px;
+  }
+
+  .cal-head {
+    margin-bottom: 8px;
+  }
+
+  .cal-month {
+    font-size: 24px;
+  }
+
+  .cal-weekdays {
+    gap: 4px;
+    margin-bottom: 4px;
+  }
+
+  .cal-weekdays span {
+    padding: 0 1px;
+    font-size: 8px;
+    letter-spacing: 0.04em;
+    text-align: center;
+  }
+
+  .cal-grid {
+    gap: 4px;
+  }
+
+  .cal-cell {
+    min-height: 62px;
+    padding: 5px 5px 6px;
+    border-radius: 10px;
+    gap: 1px;
+  }
+
+  .cal-day {
+    gap: 0;
+    font-size: 10.5px;
+  }
+
+  .cal-today-tag {
+    display: none;
+  }
+
+  .cal-check {
+    top: 4px;
+    right: 4px;
+    width: 12px;
+    height: 12px;
+  }
+
+  .cal-entry {
+    gap: 0;
+    font-size: 9px;
+  }
+
+  .cal-entry-dot {
+    display: none;
+  }
+
+  .cal-miles {
+    display: none;
+  }
+
+  .plan-session-map {
+    flex: 0 0 auto;
+    min-height: 92px;
+  }
+
+  .plan-session-map svg {
+    height: 92px;
+    min-height: 92px;
+  }
+
+  .plan-session-title {
+    font-size: 25px;
+  }
+
+  .log-anything-form {
+    flex-wrap: wrap;
+  }
+
+  .log-anything-copy {
+    flex-basis: calc(100% - 44px);
+  }
+
+  .log-anything-btn {
+    margin-left: 40px;
+  }
+
+  .log-anything-foot {
+    padding-left: 0;
+  }
+
+  .log-row-1,
+  .log-row-2 {
+    grid-template-columns: 1fr;
+  }
+
+  .caffeine-card,
+  .energy-card {
+    grid-column: auto;
+  }
+
+  .log-card {
+    min-height: 0;
+  }
+
+  .log-figure {
+    width: 60px;
+  }
+
+  .log-figure svg {
+    width: 48px;
+    height: 70px;
+  }
+
+  .caf-today {
+    flex-basis: 150px;
+  }
+
+  .caf-tag.is-now {
+    display: none;
+  }
+
+  .temp-scene {
+    width: 110px;
+  }
+
+  .bottom-nav button {
+    gap: 4px;
+    padding: 10px 4px;
+    font-size: 11px;
+  }
+
+  .bottom-nav button svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media (max-width: 420px) {
+  .bottom-nav button svg {
+    display: none;
+  }
+}
