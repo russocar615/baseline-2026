@@ -74,7 +74,7 @@ function StepsCard() {
             <span className="steps-pct">{pct}%</span> of {STEPS.goal.toLocaleString('en-US')} goal
           </div>
         </div>
-        <Ring value={pct} size={78} stroke={7} from="#D9F26B" to="#8FE6A9" glow>
+        <Ring value={pct} size={78} stroke={7} from="#c9b8ff" to="#b9b1d6" glow>
           <span className="steps-ring-num">
             {pct}
             <small>%</small>
@@ -348,8 +348,7 @@ const HRV_PT = 12;
 const HRV_PB = 10;
 const HRV_PX = 8;
 const HRV_MIN = 50;
-const HRV_MAX = 96
-;
+const HRV_MAX = 96;
 
 function HrvCard() {
   const [range, setRange] = useState<HrvRange>('1M');
@@ -424,14 +423,14 @@ function HrvCard() {
         <svg viewBox={`0 0 ${HRV_W} ${HRV_H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={`hrv-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#D9F26B" stopOpacity="0.26" />
-              <stop offset="70%" stopColor="#D9F26B" stopOpacity="0.04" />
-              <stop offset="100%" stopColor="#D9F26B" stopOpacity="0" />
+              <stop offset="0%" stopColor="#c9b8ff" stopOpacity="0.26" />
+              <stop offset="70%" stopColor="#c9b8ff" stopOpacity="0.04" />
+              <stop offset="100%" stopColor="#c9b8ff" stopOpacity="0" />
             </linearGradient>
             <linearGradient id={`hrv-line-${uid}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#6FE3C1" />
-              <stop offset="55%" stopColor="#A9E8A2" />
-              <stop offset="100%" stopColor="#D9F26B" />
+              <stop offset="0%" stopColor="#a9a5bb" />
+              <stop offset="55%" stopColor="#d5ccff" />
+              <stop offset="100%" stopColor="#c9b8ff" />
             </linearGradient>
           </defs>
           {[60, 75, 90].map((tick) => (
@@ -441,7 +440,7 @@ function HrvCard() {
               x2={HRV_W - HRV_PX}
               y1={yFor(tick)}
               y2={yFor(tick)}
-              stroke="rgba(244,241,230,0.07)"
+              stroke="rgba(243, 241, 248,0.07)"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
@@ -451,7 +450,7 @@ function HrvCard() {
             y={bandTop}
             width={HRV_W - HRV_PX * 2}
             height={bandBottom - bandTop}
-            fill="rgba(217,242,107,0.055)"
+            fill="rgba(201, 184, 255,0.055)"
           />
           <path d={area} fill={`url(#hrv-area-${uid})`} />
           <path
@@ -502,7 +501,7 @@ function ReadinessCard() {
         <span className="soft-pill">Today</span>
       </div>
       <div className="readiness-main">
-        <Ring value={86} size={156} stroke={11} from="#D9F26B" to="#6FE3C1" track="rgba(217,242,107,0.09)" glow>
+        <Ring value={86} size={156} stroke={11} from="#c9b8ff" to="#a9a5bb" track="rgba(201, 184, 255,0.09)" glow>
           <span className="readiness-score">86</span>
           <span className="readiness-of">of 100</span>
         </Ring>
