@@ -170,9 +170,9 @@ export const FITNESS_SERIES = {
 export const TRAINING_LOAD = [0.82, 0.91, 1.04, 0.88, 1.12, 0.96, 1.21, 1.07, 1.16, 0.99, 1.24, 1.1, 1.02, 1.08];
 
 export const EFFORT_MIX = [
-  { label: 'Easy', value: 56, color: '#a9a5bb' },
-  { label: 'Moderate', value: 26, color: '#d6cfeb' },
-  { label: 'Hard', value: 18, color: '#b3adc6' },
+  { label: 'Easy', value: 56, color: '#48f5c4' },
+  { label: 'Moderate', value: 26, color: '#8a877d' },
+  { label: 'Hard', value: 18, color: '#242424' },
 ];
 
 export const LOAD_CHECK = [0.74, 0.92, 0.66, 1.1, 0.84, 1.2, 0.42, 0.94, 1.02, 0.76, 1.28, 0.96, 1.42, 1.3];
@@ -546,8 +546,8 @@ export const BEDTIME_HOUR = 22.75; // 10:45 PM
 const CAFFEINE_HALF_LIFE = 5; // hours
 
 export const DEFAULT_LOG: DailyLog = {
-  water: 28,
-  protein: 72,
+  water: 0,
+  protein: 0,
   drinks: [
     { id: 'coffee-1', label: 'Coffee', mg: 95, hour: 8 },
     { id: 'espresso-1', label: 'Espresso', mg: 60, hour: 12 },
@@ -572,14 +572,18 @@ export function caffeineTotal(drinks: Drink[]): number {
   return drinks.reduce((sum, drink) => sum + drink.mg, 0);
 }
 
-export function dailyGoalsDone(log: DailyLog): {
+export function dailyGoalsDone(
+  log: DailyLog,
+  extraWater = 0,
+  extraProtein = 0,
+): {
   water: boolean;
   protein: boolean;
   caffeine: boolean;
   count: number;
 } {
-  const water = log.water >= WATER_GOAL;
-  const protein = log.protein >= PROTEIN_GOAL;
+  const water = log.water + extraWater >= WATER_GOAL;
+  const protein = log.protein + extraProtein >= PROTEIN_GOAL;
   const caffeine = caffeineTotal(log.drinks) <= CAFFEINE_GOAL;
   return { water, protein, caffeine, count: Number(water) + Number(protein) + Number(caffeine) };
 }
@@ -591,6 +595,7 @@ export type MealId = 'breakfast' | 'lunch' | 'dinner' | 'snacks';
 export const CALORIE_GOAL = 2400; // kcal per day
 export const CARBS_GOAL = 280; // g per day
 export const FAT_GOAL = 70; // g per day
+export const SUGAR_GOAL = 50; // g per day
 
 export const MEALS: { id: MealId; label: string }[] = [
   { id: 'breakfast', label: 'Breakfast' },
@@ -602,42 +607,44 @@ export const MEALS: { id: MealId; label: string }[] = [
 export type FoodBase = {
   id: string;
   name: string;
-  aliases: string; // lowercase regex, used by the add-food bar
+  aliases: string; // lowercase regex, used by text food parsing
   serving: string;
   kcal: number;
   protein: number; // g
   carbs: number; // g
   fat: number; // g
+  sugar?: number; // g
+  water?: number; // fl oz
 };
 
 /* Compound dishes come first so "chicken pesto pasta" is not also read as plain chicken. */
 export const FOOD_DB: FoodBase[] = [
-  { id: 'miso-salmon', name: 'Miso salmon bowl', aliases: 'miso salmon bowl|miso salmon|salmon bowl', serving: '1 bowl', kcal: 610, protein: 46, carbs: 48, fat: 22 },
-  { id: 'pesto-pasta', name: 'Chicken pesto pasta', aliases: 'chicken pesto pasta|pesto pasta|pesto', serving: '1 plate', kcal: 680, protein: 52, carbs: 66, fat: 24 },
-  { id: 'chicken-bowl', name: 'Chicken grain bowl', aliases: 'chicken grain bowl|grain bowl|chicken bowl', serving: '1 bowl', kcal: 560, protein: 38, carbs: 62, fat: 16 },
-  { id: 'turkey-wrap', name: 'Turkey wrap', aliases: 'turkey wraps?|wrap', serving: '1 wrap', kcal: 420, protein: 32, carbs: 44, fat: 12 },
-  { id: 'tofu-stirfry', name: 'Tofu stir-fry', aliases: 'tofu stir[- ]?fry|stir[- ]?fry|tofu', serving: '1 bowl', kcal: 480, protein: 28, carbs: 52, fat: 18 },
-  { id: 'veggie-pasta', name: 'Veggie pasta', aliases: 'veggie pasta|pasta', serving: '1 plate', kcal: 540, protein: 18, carbs: 84, fat: 14 },
-  { id: 'lentil-soup', name: 'Lentil soup', aliases: 'lentil soup|soup', serving: '1 bowl', kcal: 260, protein: 16, carbs: 40, fat: 4 },
-  { id: 'protein-shake', name: 'Protein shake', aliases: 'protein shakes?|whey shake|shake', serving: '1 scoop', kcal: 180, protein: 25, carbs: 8, fat: 3 },
-  { id: 'greek-yogurt', name: 'Greek yogurt', aliases: 'greek yogurt|yogurt|yoghurt', serving: '1 cup', kcal: 150, protein: 15, carbs: 9, fat: 4 },
-  { id: 'cottage-cheese', name: 'Cottage cheese', aliases: 'cottage cheese', serving: '1 cup', kcal: 110, protein: 12, carbs: 4, fat: 5 },
-  { id: 'overnight-oats', name: 'Overnight oats', aliases: 'overnight oats|oats|oatmeal|porridge', serving: '1 bowl', kcal: 380, protein: 14, carbs: 56, fat: 10 },
-  { id: 'sourdough-toast', name: 'Sourdough toast', aliases: 'sourdough toast|toast', serving: '1 slice', kcal: 100, protein: 4, carbs: 19, fat: 1 },
-  { id: 'peanut-butter', name: 'Peanut butter', aliases: 'peanut butter', serving: '2 tbsp', kcal: 190, protein: 7, carbs: 7, fat: 16 },
-  { id: 'rice-cakes', name: 'Rice cakes', aliases: 'rice cakes?', serving: '2 cakes', kcal: 70, protein: 1, carbs: 15, fat: 0 },
-  { id: 'brown-rice', name: 'Brown rice', aliases: 'brown rice', serving: '1 cup', kcal: 220, protein: 5, carbs: 46, fat: 2 },
-  { id: 'sweet-potato', name: 'Sweet potato', aliases: 'sweet potatoes?', serving: '1 medium', kcal: 180, protein: 4, carbs: 41, fat: 0 },
-  { id: 'grilled-chicken', name: 'Grilled chicken', aliases: 'grilled chicken|chicken breasts?|chicken', serving: '1 breast', kcal: 230, protein: 43, carbs: 0, fat: 5 },
-  { id: 'salmon-fillet', name: 'Salmon fillet', aliases: 'salmon fillets?|salmon', serving: '1 fillet', kcal: 350, protein: 38, carbs: 0, fat: 21 },
-  { id: 'eggs', name: 'Eggs', aliases: 'eggs?', serving: '1 egg', kcal: 90, protein: 6, carbs: 1, fat: 7 },
-  { id: 'banana', name: 'Banana', aliases: 'bananas?', serving: '1 medium', kcal: 105, protein: 1, carbs: 27, fat: 0 },
-  { id: 'apple', name: 'Apple', aliases: 'apples?', serving: '1 medium', kcal: 95, protein: 1, carbs: 25, fat: 0 },
-  { id: 'orange-juice', name: 'Orange juice', aliases: 'orange juice|oj', serving: '1 glass', kcal: 110, protein: 2, carbs: 26, fat: 0 },
-  { id: 'trail-mix', name: 'Trail mix', aliases: 'trail mix|mixed nuts', serving: '1 handful', kcal: 160, protein: 4, carbs: 12, fat: 10 },
-  { id: 'almonds', name: 'Almonds', aliases: 'almonds?', serving: '1 handful', kcal: 120, protein: 5, carbs: 4, fat: 10 },
-  { id: 'broccoli', name: 'Broccoli', aliases: 'broccoli', serving: '1 cup', kcal: 55, protein: 4, carbs: 11, fat: 1 },
-  { id: 'dark-chocolate', name: 'Dark chocolate', aliases: 'dark chocolate|chocolate', serving: '3 squares', kcal: 170, protein: 2, carbs: 15, fat: 12 },
+  { id: 'miso-salmon', name: 'Miso salmon bowl', aliases: 'miso salmon bowl|miso salmon|salmon bowl', serving: '1 bowl', kcal: 610, protein: 46, carbs: 48, fat: 22, sugar: 8, water: 4 },
+  { id: 'pesto-pasta', name: 'Chicken pesto pasta', aliases: 'chicken pesto pasta|pesto pasta|pesto', serving: '1 plate', kcal: 680, protein: 52, carbs: 66, fat: 24, sugar: 5, water: 2 },
+  { id: 'chicken-bowl', name: 'Chicken grain bowl', aliases: 'chicken grain bowl|grain bowl|chicken bowl', serving: '1 bowl', kcal: 560, protein: 38, carbs: 62, fat: 16, sugar: 6, water: 5 },
+  { id: 'turkey-wrap', name: 'Turkey wrap', aliases: 'turkey wraps?|wrap', serving: '1 wrap', kcal: 420, protein: 32, carbs: 44, fat: 12, sugar: 4, water: 3 },
+  { id: 'tofu-stirfry', name: 'Tofu stir-fry', aliases: 'tofu stir[- ]?fry|stir[- ]?fry|tofu', serving: '1 bowl', kcal: 480, protein: 28, carbs: 52, fat: 18, sugar: 9, water: 6 },
+  { id: 'veggie-pasta', name: 'Veggie pasta', aliases: 'veggie pasta|pasta', serving: '1 plate', kcal: 540, protein: 18, carbs: 84, fat: 14, sugar: 9, water: 3 },
+  { id: 'lentil-soup', name: 'Lentil soup', aliases: 'lentil soup|soup', serving: '1 bowl', kcal: 260, protein: 16, carbs: 40, fat: 4, sugar: 5, water: 10 },
+  { id: 'protein-shake', name: 'Protein shake', aliases: 'protein shakes?|whey shake|shake', serving: '1 scoop', kcal: 180, protein: 25, carbs: 8, fat: 3, sugar: 4, water: 10 },
+  { id: 'greek-yogurt', name: 'Greek yogurt', aliases: 'greek yogurt|yogurt|yoghurt', serving: '1 cup', kcal: 150, protein: 15, carbs: 9, fat: 4, sugar: 6, water: 5 },
+  { id: 'cottage-cheese', name: 'Cottage cheese', aliases: 'cottage cheese', serving: '1 cup', kcal: 110, protein: 12, carbs: 4, fat: 5, sugar: 3, water: 4 },
+  { id: 'overnight-oats', name: 'Overnight oats', aliases: 'overnight oats|oats|oatmeal|porridge', serving: '1 bowl', kcal: 380, protein: 14, carbs: 56, fat: 10, sugar: 12, water: 6 },
+  { id: 'sourdough-toast', name: 'Sourdough toast', aliases: 'sourdough toast|toast', serving: '1 slice', kcal: 100, protein: 4, carbs: 19, fat: 1, sugar: 1, water: 0 },
+  { id: 'peanut-butter', name: 'Peanut butter', aliases: 'peanut butter', serving: '2 tbsp', kcal: 190, protein: 7, carbs: 7, fat: 16, sugar: 2, water: 0 },
+  { id: 'rice-cakes', name: 'Rice cakes', aliases: 'rice cakes?', serving: '2 cakes', kcal: 70, protein: 1, carbs: 15, fat: 0, sugar: 0, water: 0 },
+  { id: 'brown-rice', name: 'Brown rice', aliases: 'brown rice', serving: '1 cup', kcal: 220, protein: 5, carbs: 46, fat: 2, sugar: 0, water: 3 },
+  { id: 'sweet-potato', name: 'Sweet potato', aliases: 'sweet potatoes?', serving: '1 medium', kcal: 180, protein: 4, carbs: 41, fat: 0, sugar: 13, water: 3 },
+  { id: 'grilled-chicken', name: 'Grilled chicken', aliases: 'grilled chicken|chicken breasts?|chicken', serving: '1 breast', kcal: 230, protein: 43, carbs: 0, fat: 5, sugar: 0, water: 2 },
+  { id: 'salmon-fillet', name: 'Salmon fillet', aliases: 'salmon fillets?|salmon', serving: '1 fillet', kcal: 350, protein: 38, carbs: 0, fat: 21, sugar: 0, water: 2 },
+  { id: 'eggs', name: 'Eggs', aliases: 'eggs?', serving: '1 egg', kcal: 90, protein: 6, carbs: 1, fat: 7, sugar: 0, water: 1 },
+  { id: 'banana', name: 'Banana', aliases: 'bananas?', serving: '1 medium', kcal: 105, protein: 1, carbs: 27, fat: 0, sugar: 14, water: 3 },
+  { id: 'apple', name: 'Apple', aliases: 'apples?', serving: '1 medium', kcal: 95, protein: 1, carbs: 25, fat: 0, sugar: 19, water: 4 },
+  { id: 'orange-juice', name: 'Orange juice', aliases: 'orange juice|oj', serving: '1 glass', kcal: 110, protein: 2, carbs: 26, fat: 0, sugar: 21, water: 8 },
+  { id: 'trail-mix', name: 'Trail mix', aliases: 'trail mix|mixed nuts', serving: '1 handful', kcal: 160, protein: 4, carbs: 12, fat: 10, sugar: 6, water: 0 },
+  { id: 'almonds', name: 'Almonds', aliases: 'almonds?', serving: '1 handful', kcal: 120, protein: 5, carbs: 4, fat: 10, sugar: 1, water: 0 },
+  { id: 'broccoli', name: 'Broccoli', aliases: 'broccoli', serving: '1 cup', kcal: 55, protein: 4, carbs: 11, fat: 1, sugar: 2, water: 4 },
+  { id: 'dark-chocolate', name: 'Dark chocolate', aliases: 'dark chocolate|chocolate', serving: '3 squares', kcal: 170, protein: 2, carbs: 15, fat: 12, sugar: 9, water: 0 },
 ];
 
 export const DINNER_IDEAS: FoodBase[] = FOOD_DB.filter((food) =>
@@ -648,11 +655,24 @@ export function foodById(id: string): FoodBase {
   return FOOD_DB.find((item) => item.id === id) ?? FOOD_DB[0];
 }
 
-export type FoodEntry = { id: string; foodId: string; qty: number; meal: MealId };
-export type FoodDay = { entries: FoodEntry[] };
-export type FoodTotals = { kcal: number; protein: number; carbs: number; fat: number };
+export type CustomFood = {
+  name: string;
+  serving: string;
+  kcal: number;
+  protein: number;
+  carbs: number;
+  fat: number;
+  sugar: number;
+  water: number;
+};
 
-/* Today's meals: 1,355 kcal and 72 g protein, the same protein that the Log page starts with. */
+export type FoodEntry = { id: string; foodId: string; qty: number; meal: MealId; custom?: CustomFood };
+export type FoodDay = { entries: FoodEntry[] };
+export type FoodTotals = { kcal: number; protein: number; carbs: number; fat: number; sugar: number; water: number };
+
+export const EMPTY_TOTALS: FoodTotals = { kcal: 0, protein: 0, carbs: 0, fat: 0, sugar: 0, water: 0 };
+
+/* Today's meals: 1,405 kcal and 72 g protein. */
 export const DEFAULT_FOOD_DAY: FoodDay = {
   entries: [
     { id: 'food-oats', foodId: 'overnight-oats', qty: 1, meal: 'breakfast' },
@@ -663,14 +683,37 @@ export const DEFAULT_FOOD_DAY: FoodDay = {
   ],
 };
 
+export function entryFoodName(entry: FoodEntry): string {
+  if (entry.custom) return entry.custom.name;
+  return foodById(entry.foodId).name;
+}
+
+export function entryFoodServing(entry: FoodEntry): string {
+  if (entry.custom) return entry.custom.serving;
+  return foodById(entry.foodId).serving;
+}
+
 export function entryNutrition(entry: FoodEntry): FoodTotals {
+  if (entry.custom) {
+    const c = entry.custom;
+    return {
+      kcal: c.kcal * entry.qty,
+      protein: c.protein * entry.qty,
+      carbs: c.carbs * entry.qty,
+      fat: c.fat * entry.qty,
+      sugar: c.sugar * entry.qty,
+      water: c.water * entry.qty,
+    };
+  }
   const food = FOOD_DB.find((item) => item.id === entry.foodId);
-  if (!food) return { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+  if (!food) return { ...EMPTY_TOTALS };
   return {
     kcal: food.kcal * entry.qty,
     protein: food.protein * entry.qty,
     carbs: food.carbs * entry.qty,
     fat: food.fat * entry.qty,
+    sugar: (food.sugar ?? 0) * entry.qty,
+    water: (food.water ?? 0) * entry.qty,
   };
 }
 
@@ -680,22 +723,19 @@ function addTotals(a: FoodTotals, b: FoodTotals): FoodTotals {
     protein: a.protein + b.protein,
     carbs: a.carbs + b.carbs,
     fat: a.fat + b.fat,
+    sugar: a.sugar + b.sugar,
+    water: a.water + b.water,
   };
 }
 
 export function mealTotals(day: FoodDay, meal: MealId): FoodTotals {
   return day.entries
     .filter((entry) => entry.meal === meal)
-    .reduce((sum, entry) => addTotals(sum, entryNutrition(entry)), { kcal: 0, protein: 0, carbs: 0, fat: 0 });
+    .reduce((sum, entry) => addTotals(sum, entryNutrition(entry)), { ...EMPTY_TOTALS });
 }
 
 export function dayTotals(day: FoodDay): FoodTotals {
-  return day.entries.reduce((sum, entry) => addTotals(sum, entryNutrition(entry)), {
-    kcal: 0,
-    protein: 0,
-    carbs: 0,
-    fat: 0,
-  });
+  return day.entries.reduce((sum, entry) => addTotals(sum, entryNutrition(entry)), { ...EMPTY_TOTALS });
 }
 
 /** Read foods from a short phrase, like "2 eggs and toast". Each food is matched once. */
@@ -742,152 +782,4 @@ export const DEFAULT_GROCERIES: GroceryItem[] = [
   { id: 'groc-almonds', name: 'Almonds', aisle: 'Pantry', done: false },
 ];
 
-/* ------------------------------- GPX import ------------------------------- */
-
-/**
- * Turn a Garmin Connect GPX track into a Run for the Routes page.
- * The map points keep the true shape of the track. Distance comes from the points.
- * Time is used for the splits when the file has timestamps.
- */
-export function parseGpxToRun(text: string): Run | null {
-  try {
-    const doc = new DOMParser().parseFromString(text, 'application/xml');
-    if (doc.querySelector('parsererror')) return null;
-    let nodes = Array.from(doc.querySelectorAll('trkpt'));
-    if (nodes.length < 2) nodes = Array.from(doc.querySelectorAll('rtept'));
-    if (nodes.length < 2) return null;
-
-    type GpxPoint = { lat: number; lon: number; ele: number | null; time: number | null };
-    const raw: GpxPoint[] = nodes
-      .map((node) => ({
-        lat: parseFloat(node.getAttribute('lat') ?? ''),
-        lon: parseFloat(node.getAttribute('lon') ?? ''),
-        ele: node.querySelector('ele') ? parseFloat(node.querySelector('ele')!.textContent ?? '') : null,
-        time: node.querySelector('time') ? Date.parse(node.querySelector('time')!.textContent ?? '') : null,
-      }))
-      .filter((p) => Number.isFinite(p.lat) && Number.isFinite(p.lon));
-    if (raw.length < 2) return null;
-
-    const maxPoints = 160;
-    const step = Math.max(1, Math.ceil(raw.length / maxPoints));
-    const reduced = raw.filter((_, i) => i % step === 0 || i === raw.length - 1);
-
-    const lats = raw.map((p) => p.lat);
-    const lons = raw.map((p) => p.lon);
-    const minLat = Math.min(...lats);
-    const maxLat = Math.max(...lats);
-    const minLon = Math.min(...lons);
-    const maxLon = Math.max(...lons);
-    const midLat = (((minLat + maxLat) / 2) * Math.PI) / 180;
-    const cosLat = Math.max(Math.cos(midLat), 0.05);
-    const xSpan = Math.max((maxLon - minLon) * cosLat, 1e-6);
-    const ySpan = Math.max(maxLat - minLat, 1e-6);
-    const k = Math.min(64 / xSpan, 36 / ySpan);
-    const points: [number, number][] = reduced.map((p) => [
-      5 + (p.lon - minLon) * cosLat * k,
-      5 + (maxLat - p.lat) * k,
-    ]);
-
-    const R = 6371000;
-    const rad = (deg: number) => (deg * Math.PI) / 180;
-    const haversine = (a: GpxPoint, b: GpxPoint) => {
-      const dLat = rad(b.lat - a.lat);
-      const dLon = rad(b.lon - a.lon);
-      const h = Math.sin(dLat / 2) ** 2 + Math.cos(rad(a.lat)) * Math.cos(rad(b.lat)) * Math.sin(dLon / 2) ** 2;
-      return 2 * R * Math.asin(Math.sqrt(h));
-    };
-
-    let meters = 0;
-    const cum: number[] = [0];
-    const hasTime =
-      raw[0].time != null &&
-      raw[raw.length - 1].time != null &&
-      Number.isFinite(raw[0].time) &&
-      Number.isFinite(raw[raw.length - 1].time) &&
-      raw[raw.length - 1].time! > raw[0].time!;
-    const t0 = raw[0].time ?? 0;
-    const times: number[] = [];
-    raw.forEach((p, i) => {
-      if (i > 0) {
-        meters += haversine(raw[i - 1], p);
-        cum.push(meters);
-      }
-      times.push(hasTime ? ((p.time ?? t0) - t0) / 1000 : 0);
-    });
-
-    const totalMiles = meters / 1609.34;
-    if (!(totalMiles > 0.05)) return null;
-
-    const splits: Split[] = [];
-    if (hasTime) {
-      const totalSec = Math.max(1, times[times.length - 1]);
-      const timeAt = (m: number) => {
-        let lo = 0;
-        let hi = cum.length - 2;
-        while (lo < hi) {
-          const mid = (lo + hi + 1) >> 1;
-          if (cum[mid] <= m) lo = mid;
-          else hi = mid - 1;
-        }
-        const span = cum[lo + 1] - cum[lo] || 1;
-        const f = (m - cum[lo]) / span;
-        return times[lo] + (times[lo + 1] - times[lo]) * f;
-      };
-      let prevMile = 0;
-      let prevTime = 0;
-      for (let mile = 1; mile < totalMiles; mile += 1) {
-        const t = timeAt(mile * 1609.34);
-        splits.push({ miles: 1, seconds: Math.max(1, Math.round(t - prevTime)) });
-        prevMile = mile;
-        prevTime = t;
-      }
-      const rest = totalMiles - prevMile;
-      if (rest > 0.02) {
-        splits.push({ miles: Math.round(rest * 100) / 100, seconds: Math.max(1, Math.round(totalSec - prevTime)) });
-      }
-    } else {
-      let left = totalMiles;
-      while (left > 0.001 && splits.length < 40) {
-        const part = Math.min(1, Math.round(left * 100) / 100);
-        splits.push({ miles: part, seconds: Math.round(part * 510) });
-        left -= part;
-      }
-    }
-    if (splits.length === 0) splits.push({ miles: Math.round(totalMiles * 100) / 100, seconds: Math.round(totalMiles * 510) });
-
-    const eles = raw.map((p) => p.ele).filter((e): e is number => e != null && Number.isFinite(e));
-    let gain = 0;
-    for (let i = 1; i < eles.length; i += 1) gain += Math.max(0, eles[i] - eles[i - 1]);
-    const elevation: number[] = [];
-    if (eles.length >= 2) {
-      const eStep = Math.max(1, Math.floor(eles.length / 12));
-      for (let i = 0; i < eles.length && elevation.length < 12; i += eStep) elevation.push(Math.round(eles[i]));
-      if (elevation.length < 2) elevation.push(Math.round(eles[eles.length - 1]));
-    } else {
-      elevation.push(0, 0);
-    }
-
-    const start = hasTime ? new Date(raw[0].time!) : new Date();
-    const day = start.toLocaleDateString('en-US', { weekday: 'long' });
-    const date = start.toLocaleDateString('en-US', { month: 'short', day: 'numeric' });
-    const time = start.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
-    const trkName = doc.querySelector('trk > name, metadata > name')?.textContent?.trim();
-    const name = trkName && trkName.length <= 26 ? trkName : 'Last activity';
-
-    return {
-      id: 'gpx-import',
-      name,
-      tag: 'GPX',
-      day,
-      date,
-      time,
-      note: 'Track shape, distance and elevation come from your Garmin GPX file.',
-      splits,
-      points,
-      elevation,
-      gain: Math.round(gain),
-    };
-  } catch {
-    return null;
-  }
-}
+export * from './data-extra';
