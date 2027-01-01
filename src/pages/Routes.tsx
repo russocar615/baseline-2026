@@ -59,13 +59,13 @@ function RouteThumb({ run, active }: { run: Run; active: boolean }) {
       <polyline
         points={routePts}
         fill="none"
-        stroke={active ? '#C9B8FF' : 'rgba(243, 241, 248, 0.55)'}
+        stroke={active ? '#48F5C4' : 'rgba(243, 241, 248, 0.55)'}
         strokeWidth={active ? 2.2 : 1.6}
         strokeLinecap="round"
         strokeLinejoin="round"
-        style={active ? { filter: 'drop-shadow(0 0 4px rgba(201, 184, 255, 0.65))' } : undefined}
+        style={active ? { filter: 'drop-shadow(0 0 4px rgba(72, 245, 196, 0.65))' } : undefined}
       />
-      <circle cx={tx(startX)} cy={ty(startY)} r={active ? 2.5 : 2} fill={active ? '#C9B8FF' : 'rgba(243, 241, 248, 0.75)'} />
+      <circle cx={tx(startX)} cy={ty(startY)} r={active ? 2.5 : 2} fill={active ? '#48F5C4' : 'rgba(243, 241, 248, 0.75)'} />
     </svg>
   );
 }
@@ -248,13 +248,13 @@ function ElevationCard({ run, unit }: { run: Run; unit: Unit }) {
         <svg viewBox={`0 0 ${ELEV_W} ${ELEV_H}`} preserveAspectRatio="none">
           <defs>
             <linearGradient id="elevFill" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#D6CFEB" stopOpacity="0.32" />
-              <stop offset="100%" stopColor="#D6CFEB" stopOpacity="0" />
+              <stop offset="0%" stopColor="#48F5C4" stopOpacity="0.34" />
+              <stop offset="100%" stopColor="#48F5C4" stopOpacity="0" />
             </linearGradient>
             <linearGradient id="elevLine" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#A9A5BB" />
-              <stop offset="55%" stopColor="#D6CFEB" />
-              <stop offset="100%" stopColor="#C9B8FF" />
+              <stop offset="0%" stopColor="#1F9E80" />
+              <stop offset="55%" stopColor="#48F5C4" />
+              <stop offset="100%" stopColor="#242424" />
             </linearGradient>
           </defs>
           <line x1="4" x2={ELEV_W - 4} y1={ELEV_H * 0.35} y2={ELEV_H * 0.35} stroke="rgba(243,241,248,0.06)" strokeWidth="1" vectorEffect="non-scaling-stroke" />
