@@ -16,6 +16,7 @@ import {
   type MuscleKey,
   type Unit,
 } from '../data';
+import { fitnessChangePct, loadCheckAverage } from '../highlights';
 
 const MUSCLE_LABELS: Record<MuscleKey, string> = {
   quads: 'Quads',
@@ -95,9 +96,9 @@ function MuscleCard() {
 /* ----------------------------- Recovered card ---------------------------- */
 
 function recoveryColors(value: number): { from: string; to: string; label: string } {
-  if (value >= 67) return { from: '#c9b8ff', to: '#a9a5bb', label: 'Fresh' };
-  if (value >= 45) return { from: '#d6cfeb', to: '#c4bdd8', label: 'Building' };
-  return { from: '#b3adc6', to: '#c9c3db', label: 'Needs rest' };
+  if (value >= 67) return { from: '#48f5c4', to: '#1f9e80', label: 'Fresh' };
+  if (value >= 45) return { from: '#242424', to: '#5b5952', label: 'Building' };
+  return { from: '#9a968c', to: '#6b6860', label: 'Needs rest' };
 }
 
 function RecoveredCard() {
@@ -112,7 +113,7 @@ function RecoveredCard() {
           const colors = recoveryColors(muscle.value);
           return (
             <div className="recovery-item" key={muscle.key} title={`${muscle.label}: ${muscle.value}% recovered`}>
-              <Ring value={muscle.value} size={58} stroke={6} from={colors.from} to={colors.to} track="rgba(243, 241, 248,0.07)">
+              <Ring value={muscle.value} size={58} stroke={6} from={colors.from} to={colors.to} track="rgba(36, 36, 34,0.07)">
                 <span className="recovery-num">{muscle.value}</span>
               </Ring>
               <span className="recovery-label">{muscle.label}</span>
@@ -122,13 +123,13 @@ function RecoveredCard() {
       </div>
       <div className="recovery-legend">
         <span>
-          <i style={{ background: '#b3adc6' }} /> Needs rest
+          <i style={{ background: '#9a968c' }} /> Needs rest
         </span>
         <span>
-          <i style={{ background: '#d6cfeb' }} /> Building
+          <i style={{ background: '#242424' }} /> Building
         </span>
         <span>
-          <i style={{ background: '#c9b8ff' }} /> Fresh
+          <i style={{ background: '#48f5c4' }} /> Fresh
         </span>
       </div>
     </section>
@@ -139,15 +140,25 @@ function RecoveredCard() {
 
 function WeeklyLoadCard() {
   const max = 1.6;
-  const avg = LOAD_CHECK.reduce((sum, v) => sum + v, 0) / LOAD_CHECK.length;
+  const avg = loadCheckAverage(LOAD_CHECK);
+  const recent = loadCheckAverage(LOAD_CHECK.slice(-7));
+  const earlier = loadCheckAverage(LOAD_CHECK.slice(0, 7));
+  const multiple = recent / Math.max(0.01, earlier);
+  const label = multiple > 1.25 ? 'Steady build' : multiple >= 1 ? 'On track' : 'Easing off';
+  const foot =
+    multiple > 1.25
+      ? 'Higher than usual, still in a safe range. Keep the next two days easy.'
+      : multiple >= 1
+        ? 'In line with your usual week. Keep the easy days easy.'
+        : 'Below your usual week. A good time to add a little volume.';
   return (
     <section className="card load-check-card" aria-label="Weekly load check">
       <div className="card-head">
         <h2>Load check</h2>
-        <span className="badge badge-lime">Steady build</span>
+        <span className="badge badge-lime">{label}</span>
       </div>
       <div className="load-big">
-        <span className="load-number">1.3×</span>
+        <span className="load-number">{multiple.toFixed(1)}×</span>
         <span className="load-caption">your usual week</span>
       </div>
       <div
@@ -176,7 +187,7 @@ function WeeklyLoadCard() {
         <span>Last week</span>
         <span>Now</span>
       </div>
-      <p className="load-foot">Higher than usual, still in a safe range. Keep the next two days easy.</p>
+      <p className="load-foot">{foot}</p>
     </section>
   );
 }
@@ -236,23 +247,31 @@ function FitnessCard() {
   const fitArea = `${fitLine} L ${xFor(n - 1)} ${FIT_H - FIT_PB} L ${xFor(0)} ${FIT_H - FIT_PB} Z`;
   const latestFitness = fitness[n - 1];
   const latestFatigue = fatigue[n - 1];
+  const change = fitnessChangePct();
+  const fatigueFalling = latestFatigue < fatigue[n - 2];
+  const trendText = fatigueFalling ? 'falling' : 'rising';
+  const insight = fatigueFalling
+    ? 'Fitness is climbing faster than fatigue — a good window for one more hard session.'
+    : 'Fatigue is rising while fitness holds. Keep the next session easy.';
 
   return (
     <section className="card fitness-card" aria-label="Fitness and fatigue trend">
       <div className="card-head">
         <h2>Fitness &amp; fatigue</h2>
-        <span className="badge badge-lime">+6% this month</span>
+        <span className={`badge ${change >= 0 ? 'badge-lime' : 'badge-peach'}`}>
+          {change >= 0 ? '+' : ''}{change}% this month
+        </span>
       </div>
       <div className="fitness-stats">
         <span className="fit-stat">
           <i className="legend-swatch is-fitness" />
           Fitness <b>{latestFitness}</b>
-          <small>rising</small>
+          <small>{change >= 0 ? 'rising' : 'easing'}</small>
         </span>
         <span className="fit-stat">
           <i className="legend-swatch is-fatigue" />
           Fatigue <b>{latestFatigue}</b>
-          <small>falling</small>
+          <small>{trendText}</small>
         </span>
       </div>
       <div
@@ -263,12 +282,12 @@ function FitnessCard() {
         <svg viewBox={`0 0 ${FIT_W} ${FIT_H}`} preserveAspectRatio="none" aria-hidden="true">
           <defs>
             <linearGradient id={`fit-area-${uid}`} x1="0" y1="0" x2="0" y2="1">
-              <stop offset="0%" stopColor="#c9b8ff" stopOpacity="0.22" />
-              <stop offset="100%" stopColor="#c9b8ff" stopOpacity="0" />
+              <stop offset="0%" stopColor="#48f5c4" stopOpacity="0.22" />
+              <stop offset="100%" stopColor="#48f5c4" stopOpacity="0" />
             </linearGradient>
             <linearGradient id={`fit-line-${uid}`} x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stopColor="#a9a5bb" />
-              <stop offset="100%" stopColor="#c9b8ff" />
+              <stop offset="0%" stopColor="#1f9e80" />
+              <stop offset="100%" stopColor="#48f5c4" />
             </linearGradient>
           </defs>
           {[40, 55, 70, 85].map((tick) => (
@@ -278,7 +297,7 @@ function FitnessCard() {
               x2={FIT_W - FIT_PX}
               y1={yFor(tick)}
               y2={yFor(tick)}
-              stroke="rgba(243, 241, 248,0.07)"
+              stroke="rgba(36, 36, 34,0.07)"
               strokeWidth="1"
               vectorEffect="non-scaling-stroke"
             />
@@ -287,7 +306,7 @@ function FitnessCard() {
           <path
             d={fatLine}
             fill="none"
-            stroke="#b3adc6"
+            stroke="#242424"
             strokeWidth="1.9"
             strokeLinecap="round"
             strokeLinejoin="round"
@@ -321,7 +340,7 @@ function FitnessCard() {
       </div>
       <p className="insight-line">
         <span className="insight-dot" />
-        Fitness is climbing faster than fatigue — a good window for one more hard session.
+        {insight}
       </p>
     </section>
   );
@@ -330,15 +349,18 @@ function FitnessCard() {
 /* --------------------------- Load + effort card -------------------------- */
 
 function LoadEffortCard() {
+  const recent = TRAINING_LOAD.slice(-7).reduce((sum, v) => sum + v, 0) / 7;
+  const earlier = TRAINING_LOAD.slice(0, 7).reduce((sum, v) => sum + v, 0) / 7;
+  const ramp = recent / Math.max(0.01, earlier);
   return (
     <section className="card duo-card" aria-label="Training load and effort mix">
       <div className="duo-half">
         <div className="card-kicker">Training load</div>
         <div className="ramp-row">
-          <span className="ramp-number">1.08</span>
-          <span className="badge badge-lime">Healthy</span>
+          <span className="ramp-number">{ramp.toFixed(2)}</span>
+          <span className={`badge ${ramp <= 1.3 ? 'badge-lime' : 'badge-peach'}`}>{ramp <= 1.3 ? 'Healthy' : 'High'}</span>
         </div>
-        <div className="ramp-sub">Ramp rate · build phase</div>
+        <div className="ramp-sub">Ramp rate · {ramp >= 1.05 ? 'build phase' : 'steady phase'}</div>
         <div className="ramp-chart" aria-hidden="true">
           {TRAINING_LOAD.map((value, i) => (
             <div className="ramp-col" key={i}>
@@ -351,7 +373,7 @@ function LoadEffortCard() {
             </div>
           ))}
         </div>
-        <p className="ramp-foot">4-week block · no red flags</p>
+        <p className="ramp-foot">4-week block · {ramp <= 1.3 ? 'no red flags' : 'watch the next session'}</p>
       </div>
 
       <div className="duo-divider" aria-hidden="true" />

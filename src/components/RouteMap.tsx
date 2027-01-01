@@ -71,7 +71,7 @@ const TREE_DATA: [number, number, number][] = [
   [20, 14, 2.4],
   [25, 12, 2.9],
 ];
-const TREE_COLORS = ['rgba(150, 143, 178, 0.55)', 'rgba(170, 162, 200, 0.5)', 'rgba(120, 114, 150, 0.55)'];
+const TREE_COLORS = ['rgba(72, 245, 196, 0.34)', 'rgba(141, 249, 221, 0.28)', 'rgba(130, 127, 118, 0.6)'];
 const ROOF_COLORS = ['#2b2836', '#322f3e', '#272431', '#353140'];
 
 function ellipsePoints(cx: number, cy: number, rx: number, ry: number, n = 18): [number, number][] {
@@ -121,7 +121,7 @@ function segmentColor(run: Run, i: number, total: number): string {
   const base = Math.sin(((i + 0.5) / total) * Math.PI);
   const wobble = Math.sin(i * 1.7 + seed * 0.13) * 0.16;
   const t = clamp(0.18 + base * 0.72 + wobble, 0.05, 1);
-  return mixHex('#b3adc6', '#c9b8ff', t);
+  return mixHex('#8a877d', '#48f5c4', t);
 }
 
 function fmt(p: [number, number]): string {
@@ -161,8 +161,8 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
     >
       <defs>
         <radialGradient id="mapGlowGrad" cx="52%" cy="36%" r="62%">
-          <stop offset="0%" stopColor="#3a3548" stopOpacity="0.6" />
-          <stop offset="55%" stopColor="#2a2738" stopOpacity="0.25" />
+          <stop offset="0%" stopColor="#333a36" stopOpacity="0.6" />
+          <stop offset="55%" stopColor="#272e2a" stopOpacity="0.25" />
           <stop offset="100%" stopColor="#131217" stopOpacity="0" />
         </radialGradient>
         <linearGradient id="mapGroundGrad" x1="0" y1="0" x2="0" y2="1">
@@ -170,16 +170,16 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
           <stop offset="100%" stopColor="#16151b" />
         </linearGradient>
         <linearGradient id="mapSideRightGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#2c2937" />
-          <stop offset="100%" stopColor="#1b1922" />
+          <stop offset="0%" stopColor="#31312f" />
+          <stop offset="100%" stopColor="#1f1f1e" />
         </linearGradient>
         <linearGradient id="mapSideLeftGrad" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#221f2c" />
-          <stop offset="100%" stopColor="#16151b" />
+          <stop offset="0%" stopColor="#282827" />
+          <stop offset="100%" stopColor="#1a1a19" />
         </linearGradient>
         <linearGradient id="mapParkGrad" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0%" stopColor="#2b2838" />
-          <stop offset="100%" stopColor="#1e1c26" />
+          <stop offset="0%" stopColor="#28332e" />
+          <stop offset="100%" stopColor="#202622" />
         </linearGradient>
         <filter id="mapRouteGlow" x="-30%" y="-30%" width="160%" height="160%">
           <feGaussianBlur stdDeviation="6" />
@@ -248,7 +248,7 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
       <path
         d={riverD}
         fill="none"
-        stroke="#3a3654"
+        stroke="#3b4a44"
         strokeWidth={is3d ? 19 : 14}
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -256,7 +256,7 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
       <path
         d={riverD}
         fill="none"
-        stroke="rgba(201, 184, 255, 0.18)"
+        stroke="rgba(72, 245, 196, 0.22)"
         strokeWidth="1.6"
         strokeDasharray="2 10"
         strokeLinecap="round"
@@ -266,11 +266,11 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
       <polygon
         points={toPoints(PARK)}
         fill="url(#mapParkGrad)"
-        stroke="rgba(201, 184, 255, 0.22)"
+        stroke="rgba(72, 245, 196, 0.24)"
         strokeWidth="1.2"
         strokeLinejoin="round"
       />
-      <polygon points={toPoints(POND)} fill="#2a2840" stroke="rgba(169, 165, 187, 0.35)" strokeWidth="1" />
+      <polygon points={toPoints(POND)} fill="#2c3a35" stroke="rgba(72, 245, 196, 0.3)" strokeWidth="1" />
       <path
         d={parkPathD}
         fill="none"
@@ -312,7 +312,7 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
                 strokeWidth="0.8"
               />
               {block.accent && (
-                <rect x={px + w * 0.22} y={py + h * 0.22} width={w * 0.56} height={h * 0.56} rx="1.2" fill="rgba(201, 184, 255, 0.16)" />
+                <rect x={px + w * 0.22} y={py + h * 0.22} width={w * 0.56} height={h * 0.56} rx="1.2"         fill="rgba(72, 245, 196, 0.2)" />
               )}
             </g>
           );
@@ -334,7 +334,7 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
             <polygon
               points={`${fmt(t0)} ${fmt(t1)} ${fmt(t2)} ${fmt(t3)}`}
               fill={ROOF_COLORS[block.roof]}
-              stroke={block.accent ? 'rgba(201, 184, 255, 0.4)' : 'rgba(240, 237, 248, 0.11)'}
+              stroke={block.accent ? 'rgba(72, 245, 196, 0.45)' : 'rgba(240, 237, 248, 0.11)'}
               strokeWidth="0.8"
               strokeLinejoin="round"
             />
@@ -342,7 +342,7 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
               <polyline
                 points={`${fmt(t3)} ${fmt(t0)} ${fmt(t1)}`}
                 fill="none"
-                stroke="rgba(201, 184, 255, 0.5)"
+                stroke="rgba(72, 245, 196, 0.55)"
                 strokeWidth="1.2"
                 strokeLinecap="round"
               />
@@ -420,8 +420,8 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
       <polyline
         points={selectedElev}
         fill="none"
-        stroke="#c9b8ff"
-        strokeOpacity="0.28"
+        stroke="#48f5c4"
+        strokeOpacity="0.34"
         strokeWidth="16"
         strokeLinecap="round"
         strokeLinejoin="round"
@@ -430,7 +430,7 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
       <polyline
         points={selectedElev}
         fill="none"
-        stroke="#16151b"
+        stroke="#242424"
         strokeOpacity="0.94"
         strokeWidth="8.8"
         strokeLinecap="round"
@@ -462,16 +462,16 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
       />
 
       {/* start and finish */}
-      <circle cx={ex} cy={ey} r={isLoop ? 11 : 8.5} fill="#16151c" stroke="#b3adc6" strokeWidth="2.8" />
-      <circle cx={ex} cy={ey} r="2.4" fill="#b3adc6" />
-      <circle cx={sx} cy={sy} r={isLoop ? 6.2 : 8.5} fill="#15141a" stroke="#c9b8ff" strokeWidth={isLoop ? 2.4 : 3} />
-      <circle cx={sx} cy={sy} r={isLoop ? 2 : 2.8} fill="#c9b8ff" />
+      <circle cx={ex} cy={ey} r={isLoop ? 11 : 8.5} fill="#242424" stroke="#8df9dd" strokeWidth="2.8" />
+      <circle cx={ex} cy={ey} r="2.4" fill="#8df9dd" />
+      <circle cx={sx} cy={sy} r={isLoop ? 6.2 : 8.5} fill="#242424" stroke="#48f5c4" strokeWidth={isLoop ? 2.4 : 3} />
+      <circle cx={sx} cy={sy} r={isLoop ? 2 : 2.8} fill="#48f5c4" />
 
       <text
         x={sx + 15}
         y={sy - 10}
-        fill="#c9b8ff"
-        stroke="#17161c"
+        fill="#48f5c4"
+        stroke="#242424"
         strokeWidth="3"
         paintOrder="stroke"
         strokeLinejoin="round"
@@ -486,8 +486,8 @@ export default function RouteMap({ run, allRuns, mode }: { run: Run; allRuns: bo
         x={finishLabel.x}
         y={finishLabel.y}
         textAnchor={finishLabel.textAnchor}
-        fill="#b3adc6"
-        stroke="#17161c"
+        fill="#8df9dd"
+        stroke="#242424"
         strokeWidth="3"
         paintOrder="stroke"
         strokeLinejoin="round"
