@@ -73,13 +73,13 @@ function MiniRoute({ run }: { run?: Run }) {
       <svg viewBox={`0 0 ${MAP_W} ${MAP_H}`} preserveAspectRatio="xMidYMid slice" aria-hidden="true">
         <defs>
           <linearGradient id="plan-sess-route" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#6FE3C1" />
-            <stop offset="55%" stopColor="#D9F26B" />
-            <stop offset="100%" stopColor="#FFA183" />
+            <stop offset="0%" stopColor="#a9a5bb" />
+            <stop offset="55%" stopColor="#c9b8ff" />
+            <stop offset="100%" stopColor="#b3adc6" />
           </linearGradient>
         </defs>
-        <rect width={MAP_W} height={MAP_H} fill="#0b1a15" />
-        <g stroke="rgba(236,245,230,0.06)" strokeWidth="1">
+        <rect width={MAP_W} height={MAP_H} fill="#17161c" />
+        <g stroke="rgba(240, 237, 248,0.06)" strokeWidth="1">
           {[1, 2, 3, 4].map((i) => (
             <line key={`h${i}`} x1="0" x2={MAP_W} y1={i * 22} y2={i * 22} />
           ))}
@@ -87,8 +87,8 @@ function MiniRoute({ run }: { run?: Run }) {
             <line key={`v${i}`} x1={38 + i * 34} x2={38 + i * 34} y1="0" y2={MAP_H} />
           ))}
         </g>
-        <polygon points={park} fill="rgba(111,227,193,0.1)" stroke="rgba(111,227,193,0.18)" strokeWidth="1" />
-        <path d={river} fill="none" stroke="rgba(111,227,193,0.2)" strokeWidth="5" strokeLinecap="round" />
+        <polygon points={park} fill="rgba(169, 165, 187,0.1)" stroke="rgba(169, 165, 187,0.18)" strokeWidth="1" />
+        <path d={river} fill="none" stroke="rgba(169, 165, 187,0.2)" strokeWidth="5" strokeLinecap="round" />
         <path
           d={line}
           fill="none"
@@ -96,10 +96,10 @@ function MiniRoute({ run }: { run?: Run }) {
           strokeWidth="3"
           strokeLinecap="round"
           strokeLinejoin="round"
-          style={{ filter: 'drop-shadow(0 0 5px rgba(217,242,107,0.55))' }}
+          style={{ filter: 'drop-shadow(0 0 5px rgba(201, 184, 255,0.55))' }}
         />
-        <circle cx={start[0]} cy={start[1]} r="4.2" fill="#0b1a15" stroke="#D9F26B" strokeWidth="2.4" />
-        <circle cx={end[0]} cy={end[1]} r="3.4" fill="#FFA183" stroke="#0b1a15" strokeWidth="1.6" />
+        <circle cx={start[0]} cy={start[1]} r="4.2" fill="#17161c" stroke="#c9b8ff" strokeWidth="2.4" />
+        <circle cx={end[0]} cy={end[1]} r="3.4" fill="#b3adc6" stroke="#17161c" strokeWidth="1.6" />
       </svg>
       <span className="plan-session-map-tag">{run ? `${run.name} · ${run.date}` : 'Stylised route · demo'}</span>
     </div>
@@ -438,7 +438,7 @@ export default function Planner({
                 : 'Every planned mile is in the bank.'}
             </p>
           </div>
-          <Ring value={distPct} size={74} stroke={7} from="#D9F26B" to="#6FE3C1" glow>
+          <Ring value={distPct} size={74} stroke={7} from="#c9b8ff" to="#a9a5bb" glow>
             <span className="dist-ring-num">
               {distPct}
               <small>%</small>
