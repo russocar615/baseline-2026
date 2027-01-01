@@ -40,9 +40,9 @@ export function mixHex(a: string, b: string, t: number): string {
   return `rgb(${r}, ${g}, ${bl})`;
 }
 
-/** Green → lime heat ramp for the muscle map. */
+/** Soft grey → mint heat ramp for the muscle map. */
 export function heatColor(t: number): string {
   const k = clamp(t);
-  if (k < 0.55) return mixHex('#34313f', '#8f89ad', k / 0.55);
-  return mixHex('#8f89ad', '#c9b8ff', (k - 0.55) / 0.45);
+  if (k < 0.55) return mixHex('#c9c5ba', '#7fe9cd', k / 0.55);
+  return mixHex('#7fe9cd', '#48f5c4', (k - 0.55) / 0.45);
 }
