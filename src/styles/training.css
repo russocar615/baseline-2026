@@ -6,7 +6,7 @@
   flex-direction: column;
   padding: 16px 18px 15px;
   background:
-    radial-gradient(90% 60% at 50% 46%, rgba(201, 184, 255, 0.075), transparent 62%),
+    radial-gradient(90% 60% at 50% 46%, rgba(72, 245, 196, 0.075), transparent 62%),
     linear-gradient(180deg, rgba(38, 35, 50, 0.92), rgba(26, 24, 34, 0.96));
 }
 
@@ -95,7 +95,7 @@
   height: 5px;
   border-radius: 50%;
   background: var(--lime);
-  box-shadow: 0 0 8px rgba(201, 184, 255, 0.7);
+  box-shadow: 0 0 8px rgba(72, 245, 196, 0.7);
 }
 
 .muscle-foot {
@@ -122,7 +122,7 @@
   width: 92px;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #34313f 0%, #8f89ad 55%, #c9b8ff 100%);
+  background: linear-gradient(90deg, #c9c5ba 0%, #5c5a53 55%, #48f5c4 100%);
 }
 
 .muscle-foot p {
@@ -250,7 +250,7 @@
   left: 0;
   right: 0;
   z-index: 1;
-  border-top: 1px dashed rgba(243, 241, 248, 0.2);
+  border-top: 1px dashed rgba(36, 36, 34, 0.2);
   pointer-events: none;
 }
 
@@ -286,7 +286,7 @@
   width: 100%;
   max-width: 8px;
   border-radius: 4px 4px 2px 2px;
-  background: rgba(169, 165, 187, 0.28);
+  background: rgba(36, 36, 34, 0.28);
 }
 
 .load-bar.is-recent {
@@ -296,7 +296,7 @@
 
 .load-bar.is-last {
   opacity: 1;
-  box-shadow: 0 0 12px rgba(201, 184, 255, 0.55);
+  box-shadow: 0 0 12px rgba(72, 245, 196, 0.55);
 }
 
 .load-axis {
@@ -333,7 +333,7 @@
   gap: 9px;
   min-width: 0;
   padding: 5px 0;
-  border-bottom: 1px solid rgba(236, 232, 246, 0.055);
+  border-bottom: 1px solid rgba(36, 36, 34, 0.055);
 }
 
 .session-row:last-child {
@@ -348,7 +348,7 @@
   height: 28px;
   border-radius: 9px;
   border: 1px solid var(--line);
-  background: rgba(243, 241, 248, 0.045);
+  background: rgba(36, 36, 34, 0.045);
   color: var(--accent);
 }
 
@@ -512,7 +512,7 @@
   width: 100%;
   max-width: 7px;
   border-radius: 3px 3px 1px 1px;
-  background: rgba(169, 165, 187, 0.28);
+  background: rgba(36, 36, 34, 0.28);
 }
 
 .ramp-bar.is-recent {
@@ -522,7 +522,7 @@
 
 .ramp-bar.is-last {
   opacity: 1;
-  box-shadow: 0 0 10px rgba(201, 184, 255, 0.55);
+  box-shadow: 0 0 10px rgba(72, 245, 196, 0.55);
 }
 
 .ramp-foot {

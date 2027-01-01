@@ -61,14 +61,14 @@
   gap: 2px;
   padding: 8px 12px;
   border-radius: 14px;
-  border: 1px solid rgba(243, 241, 248, 0.12);
+  border: 1px solid rgba(36, 36, 34, 0.12);
   background: rgba(18, 16, 24, 0.62);
   backdrop-filter: blur(14px);
   pointer-events: auto;
 }
 
 .map-chip-kicker {
-  color: var(--lime);
+  color: var(--accent-ink);
   font-size: 9px;
   font-weight: 700;
   letter-spacing: 0.14em;
@@ -98,14 +98,14 @@
 }
 
 .map-controls .segmented {
-  border-color: rgba(243, 241, 248, 0.13);
+  border-color: rgba(36, 36, 34, 0.13);
   background: rgba(18, 16, 24, 0.68);
   backdrop-filter: blur(14px);
   box-shadow: 0 8px 20px -12px rgba(0, 0, 0, 0.8);
 }
 
 .map-controls .segmented button.is-active {
-  background: rgba(243, 241, 248, 0.16);
+  background: rgba(36, 36, 34, 0.16);
 }
 
 .map-bottom {
@@ -128,7 +128,7 @@
   gap: 7px;
   padding: 6px 10px;
   border-radius: 999px;
-  border: 1px solid rgba(243, 241, 248, 0.11);
+  border: 1px solid rgba(36, 36, 34, 0.11);
   background: rgba(18, 16, 24, 0.62);
   backdrop-filter: blur(12px);
   color: var(--muted);
@@ -141,11 +141,11 @@
   width: 72px;
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, #b3adc6, #d6cfeb 48%, #c9b8ff);
+  background: linear-gradient(90deg, #242424, #242424 48%, #48f5c4);
 }
 
 .map-credit {
-  color: rgba(243, 241, 248, 0.55);
+  color: rgba(36, 36, 34, 0.55);
   font-size: 9.5px;
   font-weight: 550;
   letter-spacing: 0.02em;
@@ -274,20 +274,20 @@
 .split-track {
   height: 8px;
   border-radius: 999px;
-  background: rgba(243, 241, 248, 0.055);
+  background: rgba(36, 36, 34, 0.055);
   overflow: hidden;
 }
 
 .split-bar {
   height: 100%;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(169, 165, 187, 0.5), rgba(201, 184, 255, 0.65));
+  background: linear-gradient(90deg, rgba(36, 36, 34, 0.5), rgba(72, 245, 196, 0.65));
   transition: width 0.3s ease;
 }
 
 .split-bar.is-fastest {
   background: linear-gradient(90deg, var(--mint), var(--lime));
-  box-shadow: 0 0 12px rgba(201, 184, 255, 0.5);
+  box-shadow: 0 0 12px rgba(72, 245, 196, 0.5);
 }
 
 .split-time {
@@ -318,7 +318,7 @@
 }
 
 .run-foot b {
-  color: var(--lime);
+  color: var(--accent-ink);
   font-weight: 700;
 }
 
@@ -345,7 +345,7 @@
   padding: 5px 5px 6px;
   border-radius: 14px;
   border: 1px solid var(--line);
-  background: rgba(243, 241, 248, 0.025);
+  background: rgba(36, 36, 34, 0.025);
   text-align: left;
   transition:
     border-color 0.18s ease,
@@ -354,17 +354,17 @@
 }
 
 .pick-item:hover {
-  border-color: rgba(243, 241, 248, 0.22);
-  background: rgba(243, 241, 248, 0.05);
+  border-color: rgba(36, 36, 34, 0.22);
+  background: rgba(36, 36, 34, 0.05);
   transform: translateY(-1px);
 }
 
 .pick-item.is-active {
-  border-color: rgba(201, 184, 255, 0.55);
-  background: rgba(201, 184, 255, 0.07);
+  border-color: rgba(72, 245, 196, 0.55);
+  background: rgba(72, 245, 196, 0.07);
   box-shadow:
-    0 0 0 1px rgba(201, 184, 255, 0.12),
-    0 10px 24px -18px rgba(201, 184, 255, 0.55);
+    0 0 0 1px rgba(72, 245, 196, 0.12),
+    0 10px 24px -18px rgba(72, 245, 196, 0.55);
 }
 
 .pick-thumb {
@@ -393,6 +393,6 @@
 }
 
 .pick-item.is-active .pick-meta b {
-  color: var(--lime);
+  color: var(--accent-ink);
 }
 
