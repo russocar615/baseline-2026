@@ -5,6 +5,7 @@ import { useLocalStorage } from '../hooks';
 import {
   BEDTIME_HOUR,
   CAFFEINE_GOAL,
+  DEFAULT_FOOD_DAY,
   DEFAULT_LOG,
   PROTEIN_GOAL,
   WATER_GOAL,
@@ -12,8 +13,10 @@ import {
   caffeineLevelAt,
   caffeineTotal,
   dailyGoalsDone,
+  dayTotals,
   type DailyLog,
   type Drink,
+  type FoodDay,
 } from '../data';
 
 /* ------------------------------ Illustrations ----------------------------- */
@@ -29,11 +32,11 @@ function WaterGlass({ pct }: { pct: number }) {
           <path d={glass} />
         </clipPath>
         <linearGradient id="water-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#C2BDD2" />
-          <stop offset="100%" stopColor="#7D7891" />
+          <stop offset="0%" stopColor="#8DF9DD" />
+          <stop offset="100%" stopColor="#8A877D" />
         </linearGradient>
       </defs>
-      <path d={glass} fill="rgba(243, 241, 248, 0.035)" stroke="rgba(236, 232, 246, 0.32)" strokeWidth="2" strokeLinejoin="round" />
+      <path d={glass} fill="rgba(36, 36, 34, 0.035)" stroke="rgba(36, 36, 34, 0.32)" strokeWidth="2" strokeLinejoin="round" />
       {fill > 0.01 && (
         <g clipPath="url(#water-glass-clip)">
           <rect x="6" y={surface} width="52" height={Math.max(0, 90 - surface)} fill="url(#water-fill)" />
@@ -59,19 +62,19 @@ function ProteinShaker({ pct }: { pct: number }) {
           <path d={cup} />
         </clipPath>
         <linearGradient id="shaker-fill" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#D8D2E8" />
-          <stop offset="100%" stopColor="#A9A3BC" />
+          <stop offset="0%" stopColor="#8DF9DD" />
+          <stop offset="100%" stopColor="#1F9E80" />
         </linearGradient>
       </defs>
-      <path d={cup} fill="rgba(243, 241, 248, 0.035)" stroke="rgba(236, 232, 246, 0.32)" strokeWidth="2" strokeLinejoin="round" />
+      <path d={cup} fill="rgba(36, 36, 34, 0.035)" stroke="rgba(36, 36, 34, 0.32)" strokeWidth="2" strokeLinejoin="round" />
       {fill > 0.01 && (
         <g clipPath="url(#shaker-clip)">
           <rect x="10" y={surface} width="44" height={Math.max(0, 92 - surface)} fill="url(#shaker-fill)" />
-          <ellipse cx="32" cy={surface} rx="16" ry="2.4" fill="rgba(240, 237, 248, 0.55)" />
+          <ellipse cx="32" cy={surface} rx="16" ry="2.4" fill="rgba(36, 36, 34, 0.55)" />
         </g>
       )}
-      <rect x="12" y="9" width="40" height="11" rx="5" fill="#E0D7FF" />
-      <rect x="26" y="3" width="12" height="8" rx="4" fill="#F1ECFF" />
+      <rect x="12" y="9" width="40" height="11" rx="5" fill="#48F5C4" />
+      <rect x="26" y="3" width="12" height="8" rx="4" fill="#F5F1E8" />
       <path d="M17 18 H47" stroke="rgba(10,19,16,0.35)" strokeWidth="2" strokeLinecap="round" />
       <path d="M20 30 L22 74" stroke="rgba(255,255,255,0.2)" strokeWidth="2.2" strokeLinecap="round" />
     </svg>
@@ -114,13 +117,13 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
       <svg viewBox={`0 0 ${CAF_W} ${CAF_H}`} preserveAspectRatio="none" aria-hidden="true">
         <defs>
           <linearGradient id="caf-area" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0%" stopColor="#D6CFEB" stopOpacity="0.28" />
-            <stop offset="100%" stopColor="#D6CFEB" stopOpacity="0" />
+            <stop offset="0%" stopColor="#242424" stopOpacity="0.28" />
+            <stop offset="100%" stopColor="#242424" stopOpacity="0" />
           </linearGradient>
           <linearGradient id="caf-line" x1="0" y1="0" x2="1" y2="0">
-            <stop offset="0%" stopColor="#A9A5BB" />
-            <stop offset="55%" stopColor="#D6CFEB" />
-            <stop offset="100%" stopColor="#C9B8FF" />
+            <stop offset="0%" stopColor="#1F9E80" />
+            <stop offset="55%" stopColor="#242424" />
+            <stop offset="100%" stopColor="#48F5C4" />
           </linearGradient>
         </defs>
         <line
@@ -128,7 +131,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
           x2={CAF_W - 6}
           y1={yPx(maxY * 0.5)}
           y2={yPx(maxY * 0.5)}
-          stroke="rgba(243, 241, 248, 0.07)"
+          stroke="rgba(36, 36, 34, 0.07)"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -137,7 +140,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
           x2={CAF_W - 6}
           y1={yPx(0)}
           y2={yPx(0)}
-          stroke="rgba(243, 241, 248, 0.09)"
+          stroke="rgba(36, 36, 34, 0.09)"
           strokeWidth="1"
           vectorEffect="non-scaling-stroke"
         />
@@ -156,7 +159,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
           x2={xPx(BEDTIME_HOUR)}
           y1="4"
           y2={CAF_H}
-          stroke="rgba(224, 215, 255, 0.5)"
+          stroke="rgba(72, 245, 196, 0.5)"
           strokeWidth="1.2"
           strokeDasharray="4 4"
           vectorEffect="non-scaling-stroke"
@@ -167,7 +170,7 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
             x2={xPx(nowHour)}
             y1="4"
             y2={CAF_H}
-            stroke="rgba(243, 241, 248, 0.22)"
+            stroke="rgba(36, 36, 34, 0.22)"
             strokeWidth="1"
             vectorEffect="non-scaling-stroke"
           />
@@ -190,10 +193,15 @@ function CaffeineChart({ drinks }: { drinks: Drink[] }) {
 
 export default function LogSection() {
   const [log, setLog] = useLocalStorage<DailyLog>('baseline.log.v1', DEFAULT_LOG);
+  const [food] = useLocalStorage<FoodDay>('baseline.food.v1', DEFAULT_FOOD_DAY);
+  const foodTotals = dayTotals(food);
 
-  const goals = dailyGoalsDone(log);
-  const waterPct = Math.round((log.water / WATER_GOAL) * 100);
-  const proteinPct = Math.round((log.protein / PROTEIN_GOAL) * 100);
+  // Food log totals count here too, so logging a food updates these cards.
+  const totalWater = Math.round(log.water + foodTotals.water);
+  const totalProtein = Math.round(log.protein + foodTotals.protein);
+  const goals = dailyGoalsDone(log, foodTotals.water, foodTotals.protein);
+  const waterPct = Math.round((totalWater / WATER_GOAL) * 100);
+  const proteinPct = Math.round((totalProtein / PROTEIN_GOAL) * 100);
   const totalMg = caffeineTotal(log.drinks);
   const atBed = Math.round(caffeineAtBedtime(log.drinks));
   const sleepOk = atBed <= 50;
@@ -237,14 +245,14 @@ export default function LogSection() {
           </div>
           <div className="log-body">
             <div className="log-figure">
-              <WaterGlass pct={log.water / WATER_GOAL} />
+              <WaterGlass pct={totalWater / WATER_GOAL} />
             </div>
             <div className="log-metric">
               <div className="log-big">
-                {log.water}
+                {totalWater}
                 <small>oz</small>
               </div>
-              <div className="log-goal-copy">of {WATER_GOAL} oz today</div>
+              <div className="log-goal-copy">of {WATER_GOAL} oz today (food + quick add)</div>
               <div className="log-meter" aria-hidden="true">
                 <div className="log-meter-fill is-mint" style={{ width: `${Math.min(100, waterPct)}%` }} />
               </div>
@@ -288,14 +296,14 @@ export default function LogSection() {
           </div>
           <div className="log-body">
             <div className="log-figure">
-              <ProteinShaker pct={log.protein / PROTEIN_GOAL} />
+              <ProteinShaker pct={totalProtein / PROTEIN_GOAL} />
             </div>
             <div className="log-metric">
               <div className="log-big">
-                {log.protein}
+                {totalProtein}
                 <small>g</small>
               </div>
-              <div className="log-goal-copy">of {PROTEIN_GOAL} g today</div>
+              <div className="log-goal-copy">of {PROTEIN_GOAL} g today (food + quick add)</div>
               <div className="log-meter" aria-hidden="true">
                 <div className="log-meter-fill is-gold" style={{ width: `${Math.min(100, proteinPct)}%` }} />
               </div>
@@ -421,7 +429,7 @@ export default function LogSection() {
             <span className="badge badge-lilac">96% of need</span>
           </div>
           <div className="log-body">
-            <Ring value={96} size={116} stroke={9} from="#E0D7FF" to="#A9A5BB" glow>
+            <Ring value={96} size={116} stroke={9} from="#48F5C4" to="#1F9E80" glow>
               <span className="sleep-ring-time">7h 40m</span>
               <span className="sleep-ring-sub">last night</span>
             </Ring>
@@ -483,7 +491,7 @@ export default function LogSection() {
             <span className="soft-pill">{goals.count} of 3 goals</span>
           </div>
           <div className="energy-body">
-            <Ring value={energyScore * 20} size={92} stroke={8} from="#C9B8FF" to="#A9A5BB" glow>
+            <Ring value={energyScore * 20} size={92} stroke={8} from="#48F5C4" to="#1F9E80" glow>
               <span className="energy-ring-num">
                 {energyScore}
                 <small>/5</small>
