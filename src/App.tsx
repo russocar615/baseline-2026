@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState, type ChangeEvent, type FormEvent } from 'react';
-import { Activity, CalendarDays, Check, ClipboardCopy, Download, FileText, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium, Upload, X } from 'lucide-react';
+import { Activity, CalendarDays, Check, ClipboardCopy, Cloud, Download, FileText, LogIn, Map as MapIcon, Maximize2, Minimize2, RotateCcw, Salad, SunMedium, Upload, X } from 'lucide-react';
 import Food from './pages/Food';
 import Planner from './pages/Planner';
 import Routes from './pages/Routes';
@@ -34,6 +34,7 @@ import {
   type Unit,
 } from './data';
 import { buildBriefing } from './briefing';
+import { useCloudAccount } from './cloud';
 import {
   EMPTY_GARMIN_SETTINGS,
   garminSyncedLabel,
@@ -55,6 +56,21 @@ const NAV_ITEMS = [
 ];
 
 const PAGES: PageId[] = ['today', 'training', 'routes', 'planner', 'food'];
+
+const SYNC_DEFAULTS: Record<string, unknown> = {
+  'baseline.unit.v1': 'mi',
+  'baseline.name.v1': 'Alex',
+  'baseline.body.v1': DEFAULT_BODY_LOOK,
+  'baseline.gpx.v1': null,
+  'baseline.food.v1': DEFAULT_FOOD_DAY,
+  'baseline.calendar.v1': {},
+  'baseline.garmin.cfg.v1': EMPTY_GARMIN_SETTINGS,
+  'baseline.garmin.v1': null,
+  'baseline.log.v1': DEFAULT_LOG,
+  'baseline.groceries.v1': DEFAULT_GROCERIES,
+  'baseline.pantry.v1': DEFAULT_PANTRY,
+  'baseline.plan.v1': DEFAULT_TASKS,
+};
 
 function readStored<T>(key: string, fallback: T): T {
   try {
@@ -107,6 +123,12 @@ export default function App() {
   const [garmin, setGarmin] = useLocalStorage<GarminData | null>('baseline.garmin.v1', null);
   const [garminMsg, setGarminMsg] = useState('');
   const [garminBusy, setGarminBusy] = useState(false);
+  const cloud = useCloudAccount();
+  const [cloudEmail, setCloudEmail] = useState('');
+  const [cloudPassword, setCloudPassword] = useState('');
+  const [cloudMode, setCloudMode] = useState<'signin' | 'signup'>('signin');
+  const [cloudBusy, setCloudBusy] = useState(false);
+  const [cloudNotice, setCloudNotice] = useState<{ text: string; error?: boolean } | null>(null);
   const [plannerMonth, setPlannerMonth] = useState(() => {
     const d = new Date();
     return { year: d.getFullYear(), month: d.getMonth() };
@@ -386,6 +408,69 @@ export default function App() {
     setGarminMsg('Garmin data cleared. The dashboard uses sample values again.');
   };
 
+  const submitCloud = async (event: FormEvent) => {
+    event.preventDefault();
+    const email = cloudEmail.trim();
+    if (!email) {
+      setCloudNotice({ text: 'Add your email address first.', error: true });
+      return;
+    }
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      setCloudNotice({ text: 'That email address does not look right.', error: true });
+      return;
+    }
+    if (cloudPassword.length < 6) {
+      setCloudNotice({ text: 'Use a password with at least 6 characters.', error: true });
+      return;
+    }
+    setCloudBusy(true);
+    setCloudNotice(null);
+    try {
+      if (cloudMode === 'signup') await cloud.signUp(email, cloudPassword);
+      else await cloud.signIn(email, cloudPassword);
+      setCloudPassword('');
+    } catch (error) {
+      setCloudNotice({ text: error instanceof Error ? error.message : 'Could not sign in. Try again.', error: true });
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const forgotCloud = async () => {
+    const email = cloudEmail.trim();
+    if (!email) {
+      setCloudNotice({ text: 'Type your email first, then choose Forgot password.', error: true });
+      return;
+    }
+    setCloudBusy(true);
+    setCloudNotice(null);
+    try {
+      await cloud.resetPassword(email);
+      setCloudNotice({ text: 'Password reset email sent. Check your inbox.' });
+    } catch (error) {
+      setCloudNotice({
+        text: error instanceof Error ? error.message : 'Could not send the reset email. Try again.',
+        error: true,
+      });
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
+  const signOutCloud = async () => {
+    setCloudBusy(true);
+    setCloudNotice(null);
+    try {
+      await cloud.signOutUser();
+      setCloudPassword('');
+      setCloudNotice({ text: 'Signed out. Your data stays on this device.' });
+    } catch (error) {
+      setCloudNotice({ text: error instanceof Error ? error.message : 'Could not sign out. Try again.', error: true });
+    } finally {
+      setCloudBusy(false);
+    }
+  };
+
   const onLookPhoto = async (event: ChangeEvent<HTMLInputElement>) => {
     const file = event.target.files?.[0];
     event.target.value = '';
@@ -459,6 +544,7 @@ export default function App() {
         /* ignore storage errors */
       }
     });
+    void cloud.resetAll(SYNC_DEFAULTS).catch(() => undefined);
     setResetKey((key) => key + 1);
     setName('Alex');
     setUnit('mi');
@@ -501,6 +587,27 @@ export default function App() {
             <i className="status-dot" />
             {year} · {garmin ? 'Garmin synced' : 'Sample data'}
           </span>
+          <button
+            type="button"
+            className={`cloud-btn${cloud.user ? ' is-on' : ''}${cloud.status === 'error' ? ' is-error' : ''}`}
+            aria-label={cloud.user ? `Account and sync: ${cloud.user.email}` : 'Sign in to sync across devices'}
+            title={cloud.user ? `Signed in as ${cloud.user.email}` : 'Sign in to sync across devices'}
+            onClick={() => {
+              setBriefingOpen(false);
+              setProfileOpen(true);
+            }}
+          >
+            {cloud.user ? <Cloud size={14} strokeWidth={2.2} /> : <LogIn size={14} strokeWidth={2.2} />}
+            <span className="cloud-btn-label">
+              {cloud.user
+                ? cloud.status === 'error'
+                  ? 'Sync issue'
+                  : cloud.status === 'syncing'
+                    ? 'Syncing'
+                    : 'Synced'
+                : 'Sign in'}
+            </span>
+          </button>
           <div className="briefing-wrap">
             <button
               type="button"
@@ -598,6 +705,108 @@ export default function App() {
                   onClick={() => setProfileOpen(false)}
                 />
                 <div className="profile-popover" role="dialog" aria-label="Profile and settings">
+                  <div className="cloud-panel">
+                    <p className="profile-title cloud-title">
+                      <Cloud size={13} strokeWidth={2.4} />
+                      Cloud sync
+                    </p>
+                    {!cloud.configured ? (
+                      <p className="profile-note cloud-note">
+                        Sign-in is not set up yet. Add your Firebase web config as the <code>VITE_FIREBASE_CONFIG</code>{' '}
+                        repo secret, then rebuild. The README has the steps.
+                      </p>
+                    ) : !cloud.ready ? (
+                      <p className="profile-note cloud-note">Checking your sign-in…</p>
+                    ) : cloud.user ? (
+                      <>
+                        <div className="cloud-account">
+                          <span className="cloud-avatar" aria-hidden="true">
+                            <Check size={12} strokeWidth={3} />
+                          </span>
+                          <span className="cloud-email" title={cloud.user.email}>
+                            {cloud.user.email}
+                          </span>
+                        </div>
+                        <p className={`cloud-msg${cloud.status === 'error' ? ' is-error' : ''}`} role="status">
+                          {cloud.status === 'syncing'
+                            ? cloud.message || 'Syncing your data…'
+                            : cloud.status === 'error'
+                              ? cloud.message || 'Cloud sync failed. Check your connection.'
+                              : cloud.message || 'Signed in. Your data syncs to all devices.'}
+                        </p>
+                        <div className="cloud-actions">
+                          <button type="button" className="cloud-signout" onClick={signOutCloud} disabled={cloudBusy}>
+                            {cloudBusy ? 'Signing out…' : 'Sign out'}
+                          </button>
+                          {cloud.status === 'error' && (
+                            <button type="button" className="cloud-link" onClick={() => window.location.reload()}>
+                              Try again
+                            </button>
+                          )}
+                        </div>
+                      </>
+                    ) : (
+                      <>
+                        <p className="profile-note cloud-note">
+                          Sign in to save your dashboard and use the same data on other devices.
+                        </p>
+                        <form className="cloud-form" onSubmit={submitCloud}>
+                          <label className="profile-field">
+                            Email
+                            <input
+                              type="email"
+                              value={cloudEmail}
+                              onChange={(event) => {
+                                setCloudEmail(event.target.value);
+                                if (cloudNotice) setCloudNotice(null);
+                              }}
+                              placeholder="you@example.com"
+                              autoComplete="email"
+                              spellCheck={false}
+                            />
+                          </label>
+                          <label className="profile-field">
+                            Password
+                            <input
+                              type="password"
+                              value={cloudPassword}
+                              onChange={(event) => {
+                                setCloudPassword(event.target.value);
+                                if (cloudNotice) setCloudNotice(null);
+                              }}
+                              placeholder={cloudMode === 'signup' ? 'At least 6 characters' : 'Your password'}
+                              autoComplete={cloudMode === 'signup' ? 'new-password' : 'current-password'}
+                            />
+                          </label>
+                          <div className="cloud-actions">
+                            <button type="submit" className="cloud-submit" disabled={cloudBusy}>
+                              {cloudBusy ? 'Working…' : cloudMode === 'signup' ? 'Create account' : 'Sign in'}
+                            </button>
+                            <button
+                              type="button"
+                              className="cloud-link"
+                              onClick={() => {
+                                setCloudMode(cloudMode === 'signup' ? 'signin' : 'signup');
+                                setCloudNotice(null);
+                              }}
+                            >
+                              {cloudMode === 'signup' ? 'I have an account' : 'Create account'}
+                            </button>
+                          </div>
+                          {cloudMode === 'signin' && (
+                            <button type="button" className="cloud-forgot" onClick={forgotCloud} disabled={cloudBusy}>
+                              Forgot password?
+                            </button>
+                          )}
+                        </form>
+                      </>
+                    )}
+                    {cloudNotice && (
+                      <p className={`cloud-msg${cloudNotice.error ? ' is-error' : ''}`} role="status">
+                        {cloudNotice.text}
+                      </p>
+                    )}
+                  </div>
                   <p className="profile-title">Your planner</p>
                   <label className="profile-field">
                     Your name
@@ -700,11 +909,13 @@ export default function App() {
                       </p>
                     )}
                     <p className="profile-note garmin-note">
-                      Use the Cloudflare Worker in <code>garmin-worker/</code>. Paste its URL and the bridge password you set for it. The worker holds your Garmin key. Do not paste your Garmin key here: this page runs in your browser. The URL and password stay in this browser only.
+                      Use the Cloudflare Worker in <code>garmin-worker/</code>. Paste its URL and the bridge password you set for it. The worker holds your Garmin key. Do not paste your Garmin key here: this page runs in your browser. The URL and password stay in this browser when you are signed out. When you sign in, they sync with your account.
                     </p>
                   </form>
                   <p className="profile-note">
-                    Saved only in this browser. Your name, tasks, look and units stay on this device.
+                    {cloud.user
+                      ? 'Your data is saved to your account and synced across devices.'
+                      : 'Saved only in this browser. Sign in to use the same data on other devices.'}
                   </p>
                   <button type="button" className="reset-btn" onClick={resetDemo}>
                     <RotateCcw size={13} />
